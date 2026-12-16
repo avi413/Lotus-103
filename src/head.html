@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>דירה A103 – סיור וירטואלי תלת־ממדי</title>
+<meta name="claude:search" content="סיור וירטואלי תלת־ממדי בדירת חדר שינה וסלון עם מרפסת מקורה, מבואת קומה ומעלית. הולכים בדירה בגוף ראשון עם שני ג׳ויסטיקים בטלפון או מקלדת ועכבר, ועוברים למבט מלמעלה עם קירות חתוכים, שמות ומידות. עיצוב מודרני עם שיש, עץ כהה ותאורה לפי שעות היום. walkthrough / דמו דירה / סיור דירה">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#121816;--panel:rgba(22,29,27,.94);--ink:#eef3f0;--mute:#a7b4ae;--acc:#5fc8a6;--accInk:#0e2a21;--line:rgba(255,255,255,.12);--chip:rgba(255,255,255,.04)}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:Heebo,system-ui,-apple-system,Arial,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="err"></div>
+
+<style>
+#err{display:none;position:fixed;z-index:99;left:8px;right:8px;top:8px;max-height:40vh;overflow:auto;background:#3a1212;color:#ffd7d3;font:12px/1.4 monospace;padding:8px 10px;border-radius:10px;white-space:pre-wrap;direction:ltr;text-align:left}
+#intro{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;padding:28px 22px calc(env(safe-area-inset-bottom) + 34px);box-sizing:border-box;background:linear-gradient(180deg,rgba(10,14,13,.15) 0%,rgba(10,14,13,.55) 45%,rgba(10,14,13,.95) 100%);transition:opacity .5s}
+#intro.gone{opacity:0;pointer-events:none}
+#intro .card{width:100%;max-width:460px}
+#intro .eyebrow{font-size:13px;letter-spacing:.08em;color:var(--acc);font-weight:600;margin:0 0 6px}
+#intro h1{font-size:40px;line-height:1.05;margin:0 0 8px;font-weight:700}
+#intro .facts{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 22px;padding:0;list-style:none}
+#intro .facts li{border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:14px;color:#d9e2de;background:rgba(255,255,255,.05)}
+#startBtn{width:100%;min-height:54px;border:0;border-radius:16px;background:var(--acc);color:var(--accInk);font-size:18px;font-weight:700;cursor:pointer}
+#startBtn:disabled{opacity:.5}
+#intro .how{margin:14px 0 0;font-size:13px;color:var(--mute);line-height:1.6}
+#loadMsg{font-size:14px;color:var(--mute);margin:0 0 10px;min-height:20px}
+</style>
+<div id="intro"><div class="card">
+  <p class="eyebrow">סיור וירטואלי · לרנקה</p>
+  <h1>דירה A103</h1>
+  <ul class="facts"><li>חדר שינה וסלון</li><li>49.28 מ״ר</li><li>מרפסת מקורה 12.81 מ״ר</li></ul>
+  <p id="loadMsg">טוען את הדירה…</p>
+  <button id="startBtn" disabled>רגע…</button>
+  <p class="how">מתחילים במעלית. ג׳ויסטיק שמאלי להליכה, ימני להסתכלות. בתפריט: מבט מלמעלה, מעבר בין חדרים ושעות היום.</p>
+</div></div>
+
+<style>
+.hud{display:none}
+body.run .hud{display:block}
+body.run .hud::before{content:'';position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 110px);background:linear-gradient(180deg,rgba(8,12,11,.5),rgba(8,12,11,0));pointer-events:none;z-index:9}
+#title{position:fixed;z-index:10;top:calc(env(safe-area-inset-top) + 14px);left:calc(env(safe-area-inset-left) + 18px);text-align:left;direction:rtl;pointer-events:none;text-shadow:0 1px 10px rgba(0,0,0,.45)}
+#tName{font-size:26px;font-weight:700;line-height:1.1}
+#tSub{font-size:14px;color:#e4ebe8;opacity:.9;margin-top:4px}
+#menuBtn{position:fixed;z-index:12;top:calc(env(safe-area-inset-top) + 12px);right:calc(env(safe-area-inset-right) + 14px);width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:rgba(22,33,30,.88);display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#menuBtn span,#menuBtn span::before,#menuBtn span::after{display:block;width:20px;height:2px;border-radius:2px;background:var(--ink);position:relative;content:""}
+#menuBtn span::before{position:absolute;top:-6px}#menuBtn span::after{position:absolute;top:6px}
+.joy{position:fixed;z-index:10;bottom:calc(env(safe-area-inset-bottom) + 30px);width:128px;height:128px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.06);touch-action:none;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.joy.act{background:rgba(255,255,255,.12)}
+.joy i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:rgba(255,255,255,.08);pointer-events:none}
+.joy b{position:absolute;top:-28px;left:0;right:0;text-align:center;font-size:14px;font-weight:600;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+#joyL{left:calc(env(safe-area-inset-left) + 26px)}#joyR{right:calc(env(safe-area-inset-right) + 26px)}
+body.top .joy{display:none}
+body:not(.touch) .joy{opacity:.75}
+#hint{position:fixed;z-index:9;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 10px);text-align:center;font-size:12px;color:rgba(255,255,255,.6);pointer-events:none}
+body.touch #hint{display:none}
+#labels{position:fixed;inset:0;z-index:8;pointer-events:none}
+body:not(.top) #labels{display:none}
+.lbl{position:absolute;left:0;top:0;background:rgba(18,22,21,.86);border-radius:10px;padding:6px 11px;white-space:nowrap;text-align:center;line-height:1.2;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.lbl b{display:block;font-size:14px;font-weight:600}.lbl span{display:block;font-size:12px;color:var(--acc);direction:ltr}
+.lbl.acc{background:var(--acc);color:var(--accInk)}.lbl.acc span{color:var(--accInk)}
+#toast{position:fixed;z-index:14;top:calc(env(safe-area-inset-top) + 80px);left:50%;transform:translate(-50%,-6px);opacity:0;transition:.3s;background:rgba(18,24,22,.92);border:1px solid var(--line);border-radius:12px;padding:10px 16px;font-size:14px;max-width:86vw;text-align:center;pointer-events:none}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+<div class="hud">
+  <div id="title"><div id="tName">דירה A103</div><div id="tSub"></div></div>
+  <button id="menuBtn" aria-label="תפריט"><span></span></button>
+  <div id="joyL" class="joy"><b>הליכה</b><i id="knobL"></i></div>
+  <div id="joyR" class="joy"><b>הסתכלות</b><i id="knobR"></i></div>
+  <div id="labels"></div>
+  <div id="hint">W A S D — הליכה · גרירה — הסתכלות · Shift — מהר · במבט מלמעלה: גרירה מסובבת, גלגלת מקרבת, לחיצה כפולה על הרצפה — הולכים משם</div>
+</div>
+<div id="toast"></div>
+
+<style>
+#panel{position:fixed;z-index:15;top:0;bottom:0;right:0;width:min(400px,90vw);background:var(--panel);border-left:1px solid var(--line);transform:translateX(105%);transition:transform .28s ease;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 22px) 22px calc(env(safe-area-inset-bottom) + 28px);box-sizing:border-box;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#panel.open{transform:none}
+#closeBtn{position:absolute;top:calc(env(safe-area-inset-top) + 16px);left:16px;width:40px;height:40px;border:0;background:none;font-size:26px;line-height:1;color:var(--mute);cursor:pointer}
+#panel h2{margin:0;font-size:28px;font-weight:700}
+#panel .sub{margin:4px 0 18px;color:var(--mute);font-size:14px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:rgba(255,255,255,.06);border-radius:14px;padding:4px;margin-bottom:14px}
+.seg button{border:0;background:none;min-height:46px;border-radius:11px;font-size:16px;font-weight:600;cursor:pointer;color:var(--mute)}
+.seg button.on{background:var(--acc);color:var(--accInk)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--chip);border-radius:999px;min-height:42px;padding:0 15px;font-size:14.5px;cursor:pointer}
+.chip.on{border-color:var(--acc);color:var(--acc);background:rgba(95,200,166,.1)}
+.chip .tm{font-family:ui-monospace,Menlo,monospace;font-size:13px;color:var(--mute);margin-inline-start:6px;direction:ltr;display:inline-block}
+.chip.on .tm{color:var(--acc)}
+#panel h3{font-size:15px;font-weight:600;color:#cfdad5;margin:22px 0 10px}
+#panel p.note{font-size:13px;line-height:1.6;color:var(--mute);margin:10px 0 0}
+#expo{width:100%;accent-color:var(--acc)}
+</style>
+<aside id="panel" aria-label="תפריט">
+  <button id="closeBtn" aria-label="סגירה">×</button>
+  <h2>דירה A103</h2>
+  <p class="sub">חדר שינה וסלון · 49.28 מ״ר · מרפסת מקורה 12.81 מ״ר</p>
+  <div class="seg"><button data-mode="top">מבט מלמעלה</button><button data-mode="walk">הליכה</button></div>
+  <div class="chips">
+    <button class="chip" data-top="flat">מבט על ישר</button>
+    <button class="chip on" data-top="angle">מבט בזווית</button>
+    <button class="chip on" id="cutBtn">קירות חתוכים</button>
+    <button class="chip on" id="lblBtn">שמות ומידות</button>
+  </div>
+  <p class="note">במבט מלמעלה: גרירה מסובבת, צביטה או גלגלת מקרבת. לחיצה כפולה על הרצפה מתחילה הליכה מאותה נקודה.</p>
+  <h3>מעבר לחדר</h3>
+  <div class="chips" id="roomList"></div>
+  <h3>תאורה לאורך היום (דצמבר)</h3>
+  <div class="chips">
+    <button class="chip" data-t="morning">בוקר<span class="tm">07:50</span></button>
+    <button class="chip" data-t="noon">צהריים<span class="tm">12:10</span></button>
+    <button class="chip" data-t="after">אחר הצהריים<span class="tm">15:30</span></button>
+    <button class="chip" data-t="sunset">שקיעה<span class="tm">16:40</span></button>
+    <button class="chip" data-t="evening">ערב<span class="tm">17:30</span></button>
+    <button class="chip" data-t="night">לילה<span class="tm">22:00</span></button>
+  </div>
+  <h3>תאורה פנימית</h3>
+  <div class="chips"><button class="chip on" data-l="auto">אוטומטית</button><button class="chip" data-l="on">דלוקה</button><button class="chip" data-l="off">כבויה</button></div>
+  <h3>בהירות</h3>
+  <input id="expo" type="range" min="0.4" max="2.2" step="0.05" value="1" aria-label="בהירות">
+  <h3>איכות תצוגה</h3>
+  <div class="chips"><button class="chip" data-q="high">גבוהה</button><button class="chip" data-q="med">בינונית</button><button class="chip" data-q="low">חסכונית</button><button class="chip" id="fsBtn">מסך מלא</button></div>
+  <p class="note">הדמיה להמחשה בלבד. מידות ומיקום הקירות, הדלתות והכלים לפי תוכנית A103; ריהוט, חומרים וגוונים לפי הדמיות היזם ולהמחשה. הכיוון מניח שראש התוכנית הוא צפון.</p>
+</aside>
+
+<script>if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');setTimeout(function(){if(!window.__started){var e=document.getElementById('err');e.style.display='block';e.textContent='טעינת מנוע התלת־ממד נכשלה. בדקו חיבור לאינטרנט ורעננו את הדף.'}},15000)</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
