@@ -29,7 +29,7 @@ let curTime = 'noon', lampMode = 'auto', userExp = 1;
 const dirFrom = (el, az) => { const e = el * Math.PI / 180, a = (az - PLAN_ROT) * Math.PI / 180; return new THREE.Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e)); };
 const sunDir = new THREE.Vector3(0, 1, 0);
 
-const probeDefs = { living: [1.85, 1.45, 2.8, 256], bed: [5.2, 1.45, 1.9, 256], bath: [5.55, 1.3, 5.25, 128], lobby: [-1.2, 1.45, 7.6, 128], ground: [-1.55, GY + 1.6, 9.0, 128], pilotis: [6.3, GY + 1.5, 2.4, 128] };
+const probeDefs = { living: [1.85, 1.45, 2.8, 256], bed: [5.2, 1.45, 1.9, 256], bath: [5.55, 1.3, 5.25, 128], lobby: [-1.2, 1.45, 7.6, 128], ground: [-1.55, GY + 1.6, 9.0, 128], pilotis: [6.3, GY + 1.5, 2.4, 128], basement: [24.0, BY + 1.5, 37.5, 128] };
 const probes = {};
 for (const k in probeDefs) {
   const d = probeDefs[k], rt = new THREE.WebGLCubeRenderTarget(d[3], { type: THREE.HalfFloatType });
@@ -46,14 +46,14 @@ function setEmitters() {
 }
 function bakeProbes() {
   const clipC = clipPlane.constant, cityV = city.visible, bg = scene.background;
-  city.visible = true; caps.visible = caps0m.visible = false; scene.background = skyRT.texture; clipPlane.constant = 1e4;
+  city.visible = true; site.visible = true; caps.visible = caps0m.visible = capsBm.visible = false; scene.background = skyRT.texture; clipPlane.constant = 1e4;
   const doorK = doors.map(d => d.pivot.rotation.y); for (const d of doors) d.pivot.rotation.y = d.th0 + d.d;
   for (const m of mats) if (!m.userData.out && !m.isMeshBasicMaterial) { m.envMap = skyRT.texture; m.envMapIntensity = 0.12; }
   renderer.shadowMap.needsUpdate = true;
   for (const k in probes) { const p = probes[k]; p.cam.update(renderer, scene); if (p.env) p.env.dispose(); p.env = pmrem.fromCubemap(p.rt.texture); }
   for (const m of mats) if (!m.userData.out && !m.isMeshBasicMaterial) { m.envMap = probes[m.userData.room].env.texture; m.envMapIntensity = 1; }
   doors.forEach((d, i) => d.pivot.rotation.y = doorK[i]);
-  clipPlane.constant = clipC; city.visible = cityV; scene.background = bg; applyCut();
+  clipPlane.constant = clipC; city.visible = cityV; site.visible = !(mode === 'top' && topLvl === -1); scene.background = bg; applyCut();
 }
 let envReady = false;
 function applyTime(key, bake = true) {
@@ -83,6 +83,7 @@ lamp(4.4, 2.5, 5.2, 0xffecd8, 10, 4); lamp(5.3, 2.5, 2.0, 0xffe2c0, 18, 6.5); la
 lamp(-1.2, 2.55, 7.6, 0xfff2e2, 16, 7); lamp(3.2, 2.55, -0.9, 0xffe2b8, 10, 7);
 cab.add(lamp(-1.45, 2.2, 5.8, 0xf2f6ff, 8, 3.5));
 lamp(-1.55, GY + 2.5, 9.0, 0xfff2e2, 16, 7); lamp(6.3, GY + 2.2, 2.0, 0xfff2e2, 6, 9);
+lamp(8.0, BY + 2.4, 38.5, 0xf4f7ff, 34, 16); lamp(21.0, BY + 2.4, 38.5, 0xf4f7ff, 34, 16); lamp(32.0, BY + 2.4, 34.0, 0xf4f7ff, 34, 16);
 lamps.push({ l: (() => { const l = new THREE.PointLight(0xffd9a8, 1, 26, 2); l.position.set(6.3, GY + 4.5, -5.6); scene.add(l); return l; })(), I: 60, night: true });
 
 /* =====================================================================
@@ -95,7 +96,7 @@ function capMesh(list) {
   list.forEach((r, i) => { const m4 = new THREE.Matrix4().makeScale(r[2] - r[0], 1, r[3] - r[1]); m4.setPosition((r[0] + r[2]) / 2, 0, (r[1] + r[3]) / 2); im.setMatrixAt(i, m4); });
   im.count = list.length; im.visible = false; scene.add(im); return im;
 }
-const caps = capMesh(capRects), caps0m = capMesh(caps0);
+const caps = capMesh(capRects), caps0m = capMesh(caps0), capsBm = capMesh(capsB);
 const topBg = new THREE.Color(0x101413);
 
 /* =====================================================================
@@ -116,17 +117,22 @@ const ROOMS = [
   // ground
   { n: 'לובי A', lvl: 0, r: [-2.85, 6.75, -0.25, 11.4], dim: '2.60 × 4.65', go: [-1.55, 10.4, 0] },
   { n: 'שביל הכניסה', lvl: 0, r: [5.4, -4.6, 7.2, 5.3], dim: '' },
-  { n: 'בריכה', lvl: 0, r: [32.0, 10.1, 44.9, 32.0], dim: '5.30 × 16.70', go: [35.9, 28.15, 0.12] },
+  { n: 'בריכה', lvl: 0, r: [32.15, 6.2, 45.6, 31.4], dim: '5.05 × 16.50' },
   { n: 'גן משחקים', lvl: 0, r: [33.0, 34.5, 46.6, 48.6], dim: '', go: [37.6, 36.2, -2.3] },
   { n: 'בניין C', lvl: 0, r: [5.75, 22.0, 27.8, 44.3], dim: '' },
   { n: 'חניה מקורה', lvl: 0, r: [-13.2, -1.9, 27.14, 16.9], dim: '', go: [3.2, -2.6, Math.PI + 0.5] },
   { n: 'רחוב', lvl: 0, r: [-60, -17, 90, -4.6], dim: '', go: [6.3, -6.6, Math.PI] },
   { n: 'רחוב', lvl: 0, r: [47, -17, 60, 62], dim: '' }, { n: 'רחוב', lvl: 0, r: [-60, 48.6, 90, 62], dim: '' },
-  { n: 'חצר הבניין', lvl: 0, r: [-19.5, -4.6, 47, 48.6], dim: '' }
+  { n: 'חצר הבניין', lvl: 0, r: [-19.5, -4.6, 47, 48.6], dim: '' },
+  // basement
+  { n: 'רמפה לחניון', lvl: -1, r: [RAMP[0], RAMP[1], RAMP[2], RAMP[3]], dim: 'רוחב 3.90' },
+  { n: 'חניון תת־קרקעי', lvl: -1, r: [0.64, 28.16, 38.86, 44.73], dim: 'בלוק C' }
 ];
+ROOMS.splice(ROOMS.length - 3, 0, { n: 'רמפה לחניון', lvl: 0, r: [RAMP[0], RAMP[1], RAMP[2], RAMP[3]], dim: 'רוחב 3.90' });
 const JUMPS = [
   { n: 'שער הכניסה', lvl: 0, go: [6.3, -6.6, Math.PI] }, { n: 'לובי A', lvl: 0, go: [-1.55, 10.4, 0] }, { n: 'חניה מקורה', lvl: 0, go: [3.2, -2.6, Math.PI + 0.5] },
-  { n: 'בריכה', lvl: 0, go: [35.9, 28.15, 0.12] }, { n: 'גן משחקים', lvl: 0, go: [37.6, 36.2, -2.3] },
+  { n: 'בריכה', lvl: 0, go: [35.9, 27.6, 0.12] }, { n: 'גן משחקים', lvl: 0, go: [37.6, 36.2, -2.3] },
+  { n: 'ירידה לחניון', lvl: 0, go: [30.0, 9.4, Math.PI] }, { n: 'חניון במרתף', lvl: -1, go: [30.0, 35.2, Math.PI / 2 + 0.3] },
   { n: 'לובי קומה 1', lvl: 1, go: [-1.6, 8.4, -0.55] }, { n: 'סלון', lvl: 1, go: [2.4, 5.2, 0.12] }, { n: 'מטבח', lvl: 1, go: [2.2, 2.0, Math.PI - 0.1] },
   { n: 'חדר שינה', lvl: 1, go: [4.25, 3.55, -0.62] }, { n: 'רחצה', lvl: 1, go: [5.5, 5.05, -2.45] }, { n: 'מרפסת', lvl: 1, go: [0.6, -1.0, -Math.PI / 2] }
 ];
@@ -137,23 +143,26 @@ const LABELS = [
   { lvl: 1, n: 'לובי', d: '', p: [-1.6, 8.3] }, { lvl: 1, n: 'כניסה', d: 'A103', p: [0.52, 6.62], accent: true },
   { lvl: 0, n: 'שער הכניסה', d: '', p: [6.3, -4.6], accent: true }, { lvl: 0, n: 'לובי A', d: 'מעלית ומדרגות', p: [-1.55, 9.0] },
   { lvl: 0, n: 'לובי B', d: '', p: [15.5, 9.0] }, { lvl: 0, n: 'חניה מקורה', d: '', p: [2.5, 2.8] }, { lvl: 0, n: 'מחסנים', d: '', p: [7.0, 9.6] },
-  { lvl: 0, n: 'בריכה', d: '5.30 × 16.70', p: [39.0, 19.0] }, { lvl: 0, n: 'מבנה שירות וברביקיו', d: '', p: [35.5, 3.6] },
-  { lvl: 0, n: 'גן משחקים', d: '', p: [41.5, 41.5] }, { lvl: 0, n: 'בניין C', d: '', p: [19.0, 31.0] }, { lvl: 0, n: 'רחוב', d: '', p: [6.0, -10.0] }
+  { lvl: 0, n: 'בריכה', d: '5.05 × 16.50', p: [38.85, 18.6] }, { lvl: 0, n: 'מבנה שירות וברביקיו', d: '', p: [37.0, 3.4] }, { lvl: 0, n: 'ירידה לחניון', d: 'רוחב 3.90', p: [30.0, 12.0], accent: true },
+  { lvl: 0, n: 'גן משחקים', d: '', p: [41.5, 41.5] }, { lvl: 0, n: 'בניין C', d: '', p: [19.0, 31.0] }, { lvl: 0, n: 'רחוב', d: '', p: [6.0, -10.0] },
+  { lvl: -1, n: 'רמפה', d: 'מהחצר', p: [30.0, 24.0], accent: true }, { lvl: -1, n: 'חניון תת־קרקעי', d: 'בלוק C', p: [20.0, 38.0] },
+  { lvl: -1, n: 'מעלית C ומדרגות', d: '', p: [18.5, 31.0] }, { lvl: -1, n: 'מחסנים', d: '', p: [4.0, 41.6] }, { lvl: -1, n: 'חדרי חשמל', d: '', p: [25.2, 32.0] }
 ];
-function roomAt(x, z, lvl) { for (const R of ROOMS) if ((R.lvl === lvl || R.lvl === -1) && x >= R.r[0] && x <= R.r[2] && z >= R.r[1] && z <= R.r[3]) return R; return null; }
+function roomAt(x, z, lvl) { for (const R of ROOMS) if ((R.lvl === lvl || (R.lvl === -1 && R.n === 'מעלית' && lvl >= 0)) && x >= R.r[0] && x <= R.r[2] && z >= R.r[1] && z <= R.r[3]) return R; return null; }
 
 /* =====================================================================
    PLAYER, COLLISION, LIFT
    ===================================================================== */
-const lvlY = l => l === 0 ? GY : 0;
+const lvlY = l => l === 1 ? 0 : l === 0 ? GY : BY;
+const onRamp = (x, z) => x > RAMP[0] && x < RAMP[2] && z > RAMP[1] && z < RAMP[3];
 const player = { x: 6.3, z: -6.6, yaw: Math.PI, pitch: -0.03, bob: 0, lvl: 0, fy: GY };
 const EYE = 1.62, RAD = 0.22;
-const SOL = [solids0, solids];
+const SOL = { 0: solids0, 1: solids, '-1': solidsB };
 const LIFT = { lvl: 0, y: GY, state: 'idle', t: 0, from: 0, to: 0, ride: false, hold: Infinity };
 const landings = [landing0, liftDoor];
 const inCabRect = (x, z) => x > -2.0 && x < -0.9 && z > 5.0 && z < 6.64;
 function dynSolids(lvl) {
-  const out = [];
+  const out = []; if (lvl < 0) return out;
   if (landings[lvl].k < 0.6) out.push([-1.85, 6.6, -1.05, lvl === 0 ? 6.84 : 6.7]);
   if (lvl === 0) for (const g of glassDoors) if (g.k < 0.6) out.push([g.x - 0.08, 7.2, g.x + 0.08, 8.3]);
   return out;
@@ -172,18 +181,21 @@ function collide(p) {
 const inSolid = (x, z, lvl) => SOL[lvl].some(s => x > s[0] - 0.05 && x < s[2] + 0.05 && z > s[1] - 0.05 && z < s[3] + 0.05);
 const walkable = (x, z, lvl) => !!roomAt(x, z, lvl) && !inSolid(x, z, lvl);
 function liftCall(to, ride) { if (LIFT.state !== 'idle' || to === LIFT.lvl) return false; LIFT.state = 'closing'; LIFT.to = to; LIFT.ride = ride; return true; }
-function teleport(lvl, x, z, yaw) { player.lvl = lvl; player.fy = lvlY(lvl); player.x = x; player.z = z; player.yaw = yaw; player.pitch = -0.04; curRoom = null; }
+function teleport(lvl, x, z, yaw) { player.lvl = lvl; player.fy = onRamp(x, z) && lvl <= 0 ? rampY(z) : lvlY(lvl); player.x = x; player.z = z; player.yaw = yaw; player.pitch = -0.04; curRoom = null; }
 
 /* =====================================================================
    VIEW MODES: walk / top (orbit above a cut-away model, per level)
    ===================================================================== */
 let mode = 'walk', topStyle = 'angle', cutaway = true, showLabels = true, topLvl = 1;
 const orbit = { tx: 2.0, tz: 3.4, theta: -0.5, phi: 0.75, r: 10.5 }, orbitGoal = { ...orbit };
-const rLim = () => topLvl === 0 ? [14, 150] : [5, 40];
+const rLim = () => topLvl === 1 ? [4, 40] : [8, 160];
 function frameTop() {
   const portrait = innerWidth < innerHeight;
-  if (topLvl === 0) Object.assign(orbitGoal, { tx: 14, tz: 21, r: portrait ? 92 : 66 }); else Object.assign(orbitGoal, { tx: 2.0, tz: 3.4, r: portrait ? 15 : 10.5 });
-  orbitGoal.phi = topStyle === 'flat' ? 0.001 : (topLvl === 0 ? 0.85 : 0.78);
+  if (topLvl === 0) Object.assign(orbitGoal, { tx: 14, tz: 21, r: portrait ? 92 : 66 });
+  else if (topLvl === -1) Object.assign(orbitGoal, { tx: 21, tz: 34, r: portrait ? 62 : 44 });
+  else Object.assign(orbitGoal, { tx: 2.0, tz: 3.4, r: portrait ? 15 : 10.5 });
+  orbitGoal.theta = topStyle === 'flat' ? 0 : -0.5;
+  orbitGoal.phi = topStyle === 'flat' ? 0.001 : (topLvl === 1 ? 0.78 : 0.85);
 }
 function setMode(m) {
   const was = mode; mode = m;
@@ -191,23 +203,24 @@ function setMode(m) {
   document.body.classList.toggle('top', m === 'top');
   if (m === 'top' && was !== 'top') { topLvl = player.lvl; frameTop(); markLvl(); }
   applyCut();
-  city.visible = m !== 'top'; scene.background = m === 'top' ? topBg : skyRT.texture; scene.fog.near = m === 'top' ? 1e5 : 160; scene.fog.far = m === 'top' ? 2e5 : 2600;
-  setShadowExt(m === 'top' && topLvl === 0 ? 60 : 24);
+  city.visible = m !== 'top'; site.visible = !(m === 'top' && topLvl === -1); scene.background = m === 'top' ? topBg : skyRT.texture; scene.fog.near = m === 'top' ? 1e5 : 160; scene.fog.far = m === 'top' ? 2e5 : 2600;
+  setShadowExt(m === 'top' && topLvl !== 1 ? 60 : 24);
   refreshTitle(); buildLabels();
 }
 function applyCut() {
   let y = 1e4;
-  if (mode === 'top') y = topLvl === 0 ? (cutaway ? -0.45 : 1e4) : (cutaway ? 1.3 : H - 0.05);
+  if (mode === 'top') y = topLvl === -1 ? BY + 1.4 : topLvl === 0 ? (cutaway ? -0.45 : 1e4) : (cutaway ? 1.3 : H - 0.05);
   clipPlane.constant = y;
   caps.visible = mode === 'top' && topLvl === 1 && y < 1e3; caps.position.y = y - 0.002;
   caps0m.visible = mode === 'top' && topLvl === 0 && y < 1e3; caps0m.position.y = y - 0.002;
+  capsBm.visible = mode === 'top' && topLvl === -1; capsBm.position.y = y - 0.002;
 }
 function setTopStyle(s) {
-  topStyle = s; if (s === 'flat') orbitGoal.theta = 0; frameTop();
+  topStyle = s; frameTop();
   document.querySelectorAll('[data-top]').forEach(b => b.classList.toggle('on', b.dataset.top === s));
   if (mode !== 'top') setMode('top');
 }
-function setTopLvl(l) { topLvl = l; frameTop(); markLvl(); if (mode !== 'top') setMode('top'); else { applyCut(); setShadowExt(l === 0 ? 60 : 24); refreshTitle(); buildLabels(); } }
+function setTopLvl(l) { topLvl = l; frameTop(); markLvl(); if (mode !== 'top') setMode('top'); else { applyCut(); site.visible = l !== -1; setShadowExt(l !== 1 ? 60 : 24); refreshTitle(); buildLabels(); } }
 function markLvl() { document.querySelectorAll('[data-lv]').forEach(b => b.classList.toggle('on', +b.dataset.lv === topLvl)); }
 
 /* ---------- input ---------- */
@@ -226,11 +239,13 @@ function stick(baseId, knobId) {
   return S;
 }
 const moveStick = stick('joyL', 'knobL'), lookStick = stick('joyR', 'knobR');
-const ptrs = new Map(); let pinch0 = 0, r0 = 0, lastTap = 0;
+const ptrs = new Map(); let pinch0 = 0, r0 = 0, lastTap = 0, lastMid = null, panMode = false;
+function panBy(dx, dy) { const c = Math.cos(orbit.theta), s = Math.sin(orbit.theta), k = orbit.r * 0.0017; orbitGoal.tx = Math.max(-45, Math.min(80, orbitGoal.tx + (-dx * c - dy * s) * k)); orbitGoal.tz = Math.max(-35, Math.min(80, orbitGoal.tz + (dx * s - dy * c) * k)); }
 canvas.addEventListener('pointerdown', e => {
   if (!started) return; closePanel();
   ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now() });
   try { canvas.setPointerCapture(e.pointerId); } catch (_) { }
+  lastMid = null;
   if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); r0 = orbitGoal.r; }
 });
 canvas.addEventListener('pointermove', e => {
@@ -242,14 +257,18 @@ canvas.addEventListener('pointermove', e => {
     player.yaw -= dx * s; player.pitch = Math.max(-1.2, Math.min(1.2, player.pitch - dy * s));
   } else {
     const [lo, hi] = rLim();
-    if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch0 > 0) orbitGoal.r = Math.max(lo, Math.min(hi, r0 * pinch0 / d)); return; }
-    if (e.buttons === 2 || e.shiftKey) { const c = Math.cos(orbit.theta), s = Math.sin(orbit.theta), k = orbit.r * 0.0016; orbitGoal.tx += (-dx * c - dy * s) * k; orbitGoal.tz += (dx * s - dy * c) * k; return; }
+    if (ptrs.size === 2) {
+      const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y), mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      if (pinch0 > 0) orbitGoal.r = Math.max(lo, Math.min(hi, r0 * pinch0 / d));
+      if (lastMid) panBy(mid.x - lastMid.x, mid.y - lastMid.y); lastMid = mid; return;
+    }
+    if (panMode || e.buttons === 2 || e.shiftKey) { panBy(dx, dy); return; }
     orbitGoal.theta -= dx * 0.006;
-    if (topStyle !== 'flat') orbitGoal.phi = Math.max(0.12, Math.min(1.35, orbitGoal.phi - dy * 0.005));
+    orbitGoal.phi = Math.max(0.001, Math.min(1.5, orbitGoal.phi - dy * 0.005));
   }
 });
 const ptrEnd = e => {
-  const p = ptrs.get(e.pointerId); ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch0 = 0;
+  const p = ptrs.get(e.pointerId); ptrs.delete(e.pointerId); lastMid = null; if (ptrs.size < 2) pinch0 = 0;
   if (!p || mode !== 'top') return;
   if (Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < 8 && performance.now() - p.t < 300) { const now = performance.now(); if (now - lastTap < 350) walkTo(e.clientX, e.clientY); lastTap = now; }
 };
@@ -286,10 +305,22 @@ function update(dt, now) {
       for (let i = 0; i < n; i++) { player.x += (fx * my + rx * mx) * speed * dt / n; player.z += (fz * my + rz * mx) * speed * dt / n; collide(player); }
       player.bob += dt * speed * 3.3;
     }
+    if (player.lvl <= 0 && !riding) {
+      if (onRamp(player.x, player.z)) { player.fy = rampY(player.z); const want = player.z > 20 ? -1 : 0; if (want !== player.lvl) { player.lvl = want; curRoom = null; } }
+      else player.fy = lvlY(player.lvl);
+    }
     camera.position.set(player.x, player.fy + EYE + (moving ? Math.sin(player.bob) * 0.012 : 0), player.z);
     camera.rotation.set(player.pitch, player.yaw, 0);
     const R = roomAt(player.x, player.z, player.lvl); if (R !== curRoom) { curRoom = R; refreshTitle(); }
   } else {
+    { // keyboard in top view: WASD / arrows pan, Q E rotate, R F zoom, T G tilt
+      const kp = 600 * dt, [lo, hi] = rLim();
+      if (keys.KeyW || keys.ArrowUp) panBy(0, kp); if (keys.KeyS || keys.ArrowDown) panBy(0, -kp);
+      if (keys.KeyA || keys.ArrowLeft) panBy(kp, 0); if (keys.KeyD || keys.ArrowRight) panBy(-kp, 0);
+      if (keys.KeyQ) orbitGoal.theta += dt * 1.5; if (keys.KeyE) orbitGoal.theta -= dt * 1.5;
+      if (keys.KeyR) orbitGoal.r = Math.max(lo, orbitGoal.r * (1 - dt)); if (keys.KeyF) orbitGoal.r = Math.min(hi, orbitGoal.r * (1 + dt));
+      if (keys.KeyT) orbitGoal.phi = Math.max(0.001, orbitGoal.phi - dt); if (keys.KeyG) orbitGoal.phi = Math.min(1.5, orbitGoal.phi + dt);
+    }
     const k = Math.min(1, dt * 6);
     for (const p of ['tx', 'tz', 'theta', 'phi', 'r']) orbit[p] += (orbitGoal[p] - orbit[p]) * k;
     const sp = Math.sin(orbit.phi), cp = Math.cos(orbit.phi), by = lvlY(topLvl);
@@ -330,7 +361,15 @@ function update(dt, now) {
   }
   const showPanel = mode === 'walk' && started && inCab;
   const lp = $('liftPanel'); if (lp.hidden === showPanel) lp.hidden = !showPanel;
-  if (showPanel) { const busy = LIFT.state !== 'idle'; lp.classList.toggle('busy', busy); document.querySelectorAll('[data-floor]').forEach(b => b.classList.toggle('on', +b.dataset.floor === (LIFT.state === 'moving' ? LIFT.to : LIFT.lvl))); }
+  if (showPanel) { const busy = LIFT.state !== 'idle'; lp.classList.toggle('busy', busy); document.querySelectorAll('[data-tc]').forEach(b => b.onclick = () => {
+  const a = b.dataset.tc, [lo, hi] = rLim();
+  if (a === 'zin') orbitGoal.r = Math.max(lo, orbitGoal.r * 0.75); if (a === 'zout') orbitGoal.r = Math.min(hi, orbitGoal.r / 0.75);
+  if (a === 'rl') orbitGoal.theta += Math.PI / 8; if (a === 'rr') orbitGoal.theta -= Math.PI / 8;
+  if (a === 'up') orbitGoal.phi = Math.max(0.001, orbitGoal.phi - 0.2); if (a === 'down') orbitGoal.phi = Math.min(1.5, orbitGoal.phi + 0.2);
+  if (a === 'pan') { panMode = !panMode; b.classList.toggle('on', panMode); toast(panMode ? 'גרירה באצבע אחת מזיזה את המבנה' : 'גרירה באצבע אחת מסובבת ומטה'); }
+  if (a === 'reset') frameTop();
+});
+document.querySelectorAll('[data-floor]').forEach(b => b.classList.toggle('on', +b.dataset.floor === (LIFT.state === 'moving' ? LIFT.to : LIFT.lvl))); }
   if (mode === 'top' && showLabels) placeLabels();
 }
 
@@ -357,14 +396,14 @@ function placeLabels() {
 function mergeStatic() {
   scene.updateMatrixWorld(true);
   const dyn = new Set(), mark = o => o && o.traverse(c => dyn.add(c));
-  doors.forEach(d => mark(d.pivot)); mark(cab); [liftDoor.L, liftDoor.R, landing0.L, landing0.R].forEach(mark); glassDoors.forEach(g => { mark(g.a); mark(g.b); }); mark(caps); mark(caps0m);
+  doors.forEach(d => mark(d.pivot)); mark(cab); [liftDoor.L, liftDoor.R, landing0.L, landing0.R].forEach(mark); glassDoors.forEach(g => { mark(g.a); mark(g.b); }); mark(caps); mark(caps0m); mark(capsBm);
   const groups = new Map();
   scene.traverse(o => {
     if (!o.isMesh || o.isInstancedMesh || dyn.has(o) || Array.isArray(o.material) || o.material.transparent) return;
     const keys = Object.keys(o.geometry.attributes).sort().join(','); if (keys !== 'normal,position,uv') return;
     let top = o; while (top.parent && top.parent !== scene) top = top.parent;
-    const home = top === city ? city : scene;
-    const k = o.material.uuid + '|' + (+o.castShadow) + (+o.receiveShadow) + '|' + (home === city ? 'c' : 's');
+    const home = top === city || top === site ? top : scene;
+    const k = o.material.uuid + '|' + (+o.castShadow) + (+o.receiveShadow) + '|' + (home === city ? 'c' : home === site ? 'y' : 's');
     if (!groups.has(k)) groups.set(k, { mat: o.material, cast: o.castShadow, recv: o.receiveShadow, home, list: [] });
     groups.get(k).list.push(o);
   });
@@ -425,9 +464,10 @@ let toastT = 0;
 function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 3600); }
 function refreshTitle() {
   const T = TIMES[curTime];
-  if (mode === 'top') { $('tName').textContent = 'מבט מלמעלה'; $('tSub').textContent = `${topLvl === 0 ? 'קומת קרקע וחצר' : 'קומה 1'} · דצמבר ${T.t}`; return; }
-  const R = curRoom, ln = player.lvl === 0 ? 'קומת קרקע' : 'קומה 1';
-  $('tName').textContent = R ? R.n : (player.lvl === 0 ? 'חצר הבניין' : 'דירה A103');
+  const LN = { '-1': 'מרתף', 0: 'קומת קרקע', 1: 'קומה 1' };
+  if (mode === 'top') { $('tName').textContent = 'מבט מלמעלה'; $('tSub').textContent = `${topLvl === 0 ? 'קומת קרקע וחצר' : LN[topLvl]} · דצמבר ${T.t}`; return; }
+  const R = curRoom, ln = LN[player.lvl];
+  $('tName').textContent = R ? R.n : (player.lvl === 0 ? 'חצר הבניין' : player.lvl < 0 ? 'חניון תת־קרקעי' : 'דירה A103');
   $('tSub').textContent = `${ln} · דצמבר ${T.t}` + (R && R.dim ? ` · ${R.dim}` : '');
 }
 function openPanel() { $('panel').classList.add('open'); }
@@ -442,13 +482,21 @@ $('lblBtn').onclick = () => { showLabels = !showLabels; $('lblBtn').classList.to
 document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => applyTime(b.dataset.t));
 document.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { lampMode = b.dataset.l; document.querySelectorAll('[data-l]').forEach(x => x.classList.toggle('on', x === b)); setEmitters(); bakeProbes(); });
 document.querySelectorAll('[data-q]').forEach(b => b.onclick = () => setQuality(b.dataset.q));
+document.querySelectorAll('[data-tc]').forEach(b => b.onclick = () => {
+  const a = b.dataset.tc, [lo, hi] = rLim();
+  if (a === 'zin') orbitGoal.r = Math.max(lo, orbitGoal.r * 0.75); if (a === 'zout') orbitGoal.r = Math.min(hi, orbitGoal.r / 0.75);
+  if (a === 'rl') orbitGoal.theta += Math.PI / 8; if (a === 'rr') orbitGoal.theta -= Math.PI / 8;
+  if (a === 'up') orbitGoal.phi = Math.max(0.001, orbitGoal.phi - 0.2); if (a === 'down') orbitGoal.phi = Math.min(1.5, orbitGoal.phi + 0.2);
+  if (a === 'pan') { panMode = !panMode; b.classList.toggle('on', panMode); toast(panMode ? 'גרירה באצבע אחת מזיזה את המבנה' : 'גרירה באצבע אחת מסובבת ומטה'); }
+  if (a === 'reset') frameTop();
+});
 document.querySelectorAll('[data-floor]').forEach(b => b.onclick = () => { const f = +b.dataset.floor; if (f === LIFT.lvl) return; if (liftCall(f, true)) toast(f === 1 ? 'עולים לקומה 1…' : 'יורדים לקומת הקרקע…'); });
 $('expo').oninput = e => { userExp = parseFloat(e.target.value); updateExposure(); };
 $('fsBtn').onclick = () => { try { const d = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else d.requestFullscreen && d.requestFullscreen().catch(() => toast('מסך מלא לא זמין כאן')); } catch (_) { } };
 for (const J of JUMPS) {
   const b = document.createElement('button'); b.className = 'chip'; b.textContent = J.n;
   b.onclick = () => { teleport(J.lvl, J.go[0], J.go[1], J.go[2]); setMode('walk'); if (isTouch) closePanel(); };
-  $(J.lvl === 0 ? 'roomList0' : 'roomList1').appendChild(b);
+  $(J.lvl === 1 ? 'roomList1' : 'roomList0').appendChild(b);
 }
 $('startBtn').onclick = () => {
   $('intro').classList.add('gone'); started = true; document.body.classList.add('run');

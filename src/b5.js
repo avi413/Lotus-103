@@ -86,8 +86,8 @@ const N = {
   fabricOut: S({ color: 0xece6da, roughness: 1 }, { out: true }),
   umbrella: S({ color: 0xf3efe6, roughness: 1, side: THREE.DoubleSide }, { out: true }),
   red: S({ color: 0xc8453a, roughness: 0.6 }, { out: true }), yellow: S({ color: 0xe8b93a, roughness: 0.6 }, { out: true }), blue: S({ color: 0x3a77c8, roughness: 0.6 }, { out: true }),
-  tire: S({ color: 0x151515, roughness: 0.9 }, { out: true, city: true }),
-  carGlass: P({ color: 0x0d1114, roughness: 0.05, metalness: 0.3, clearcoat: 1 }, { out: true, city: true }),
+  tire: S({ color: 0x151515, roughness: 0.9 }, { out: true }),
+  carGlass: P({ color: 0x0d1114, roughness: 0.05, metalness: 0.3, clearcoat: 1 }, { out: true }),
   lampHead: B({ color: 0xfff0d6 }, { out: true, city: true }),
   pole: S({ color: 0x3a3c3f, metalness: 0.6, roughness: 0.4 }, { out: true, city: true }),
   roadLine: S({ color: 0xeeeeea, roughness: 0.8 }, { out: true, city: true }),
@@ -95,7 +95,7 @@ const N = {
   palmLeaf: S({ color: 0x5a7d3a, roughness: 0.7, side: THREE.DoubleSide }, { out: true }),
   palmTrunk: S({ color: 0x8a7558, roughness: 1, bumpMap: TX.rubber, bumpScale: 3 }, { out: true })
 };
-const carPaints = [0xf2f2f0, 0x1b1c1e, 0x8a9096, 0x24344f, 0x6e1d1f, 0xbfc3c6, 0x3b3f44].map(c => P({ color: c, metalness: 0.5, roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.08 }, { out: true, city: true }));
+const carPaints = [0xf2f2f0, 0x1b1c1e, 0x8a9096, 0x24344f, 0x6e1d1f, 0xbfc3c6, 0x3b3f44].map(c => P({ color: c, metalness: 0.5, roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.08 }, { out: true }));
 const fenceBarsMat = S({ color: 0x202224, metalness: 0.5, roughness: 0.5 }, { out: true });
 
 /* ---------- foliage geometry (shared) ---------- */
@@ -130,26 +130,33 @@ const rect = (x0, z0, x1, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
 
 /* ---------- plot outline (from the site plan): fence north z −4.6, east x 47, south z 48.6, rounded NE corner r 9.6 ---------- */
 const PLOT = [[-19.5, -4.6], ...arc(37.4, 5.0, 9.6, -Math.PI / 2, 0), [47, 48.6], [-19.5, 48.6]];
-const POOL = [36.3, 10.7, 41.6, 27.4];
+const POOL = [36.33, 10.4, 41.38, 26.9];                       // 5.05 × 16.50 (pool plan)
+const BY = -6.2, RAMP = [28.0, 10.15, 32.0, 30.4], RAMP_IN = 28.86;   // ramp 3.90 wide down to the Block C basement
+const rampY = z => GY + (BY - GY) * Math.min(1, Math.max(0, (z - RAMP[1]) / (RAMP[3] - RAMP[1])));
 
 /* ---------- ground surfaces ---------- */
 {
-  const g = new THREE.Mesh(flatShape(PLOT, [rect(...POOL)]), N.paverGray); g.position.y = GY; g.receiveShadow = true; site.add(g);
+  const g = new THREE.Mesh(flatShape(PLOT, [rect(...POOL), rect(RAMP[0], RAMP[1], RAMP[2], RAMP_IN)]), N.paverGray); g.position.y = GY; g.receiveShadow = true; site.add(g);
   // pedestrian paving (pink on the plan)
   gfloor(5.55, -4.6, 7.0, 5.3, N.paverBeige, 2.4, 0.012);           // street gate → lobbies
   gfloor(-0.25, 5.3, 14.19, 7.0, N.paverBeige, 2.4, 0.012);          // band between lobby A and lobby B
   gfloor(-0.25, 7.0, 1.1, 8.6, N.paverBeige, 2.4, 0.012); gfloor(12.84, 7.0, 14.19, 8.6, N.paverBeige, 2.4, 0.012);
   gfloor(-19.5, 7.1, -3.0, 8.2, N.paverBeige, 2.4, 0.012);           // west band
-  gfloor(16.9, 8.0, 32.0, 10.1, N.paverBeige, 2.4, 0.012);           // east band → pool
+  gfloor(16.9, 8.9, 33.9, 10.15, N.paverBeige, 2.4, 0.012); gfloor(32.7, 7.8, 33.9, 8.9, N.paverBeige, 2.4, 0.012);   // east band → pool deck
   gfloor(21.3, 33.0, 47, 34.3, N.paverBeige, 2.4, 0.012);            // south band block C → east gate
   // pool enclosure
-  gfloor(32.0, 10.1, 44.9, POOL[1], N.travertine, 2.4, 0.014); gfloor(32.0, POOL[3], 44.9, 32.0, N.travertine, 2.4, 0.014);
-  gfloor(32.0, POOL[1], POOL[0], POOL[3], N.travertine, 2.4, 0.014); gfloor(POOL[2], POOL[1], 44.9, POOL[3], N.travertine, 2.4, 0.014);
-  gfloor(32.0, 10.1, 32.7, 32.0, N.lawn, 3, 0.02); gfloor(44.2, 10.1, 44.9, 32.0, N.lawn, 3, 0.02); gfloor(32.0, 31.3, 44.9, 32.0, N.lawn, 3, 0.02);
+  // pool deck (travertine) between the service building and the south lounge
+  const D0 = 33.06, D1 = 44.4, DZ0 = 6.2, DZ1 = 30.85;
+  gfloor(D0, DZ0, D1, POOL[1], N.travertine, 2.4, 0.014); gfloor(D0, POOL[3], D1, DZ1, N.travertine, 2.4, 0.014);
+  gfloor(D0, POOL[1], POOL[0], POOL[3], N.travertine, 2.4, 0.014); gfloor(POOL[2], POOL[1], D1, POOL[3], N.travertine, 2.4, 0.014);
+  gfloor(32.15, 10.15, D0, 31.4, N.lawn, 3, 0.03); box(32.15, GY, 10.15, 32.25, GY + 0.12, 31.4, N.curb, { parent: site, cast: false });
+  gfloor(32.15, DZ1, 36.4, 31.4, N.lawn, 3, 0.03); gfloor(38.5, DZ1, D1, 31.4, N.lawn, 3, 0.03); gfloor(36.4, DZ1, 38.5, 31.4, N.travertine, 2.4, 0.014);
+  gfloor(D1, 6.2, 45.6, 31.4, N.lawn, 3, 0.03);
   box(POOL[0], GY - 1.4, POOL[1], POOL[2], GY + 0.001, POOL[3], N.poolTile, { tile: 0.8, cast: false, parent: site });
   const w = new THREE.Mesh(new THREE.PlaneGeometry(POOL[2] - POOL[0], POOL[3] - POOL[1]).rotateX(-Math.PI / 2), N.water);
   w.position.set((POOL[0] + POOL[2]) / 2, GY - 0.12, (POOL[1] + POOL[3]) / 2); site.add(w);
   for (const [a, b, c, d] of [[POOL[0] - 0.3, POOL[1] - 0.3, POOL[2] + 0.3, POOL[1]], [POOL[0] - 0.3, POOL[3], POOL[2] + 0.3, POOL[3] + 0.3], [POOL[0] - 0.3, POOL[1], POOL[0], POOL[3]], [POOL[2], POOL[1], POOL[2] + 0.3, POOL[3]]]) box(a, GY, b, c, GY + 0.04, d, N.curb, { parent: site, cast: false });
+  for (const dz of [0, 0.55]) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.022, 8, 24, Math.PI), M.chrome); r.position.set(POOL[0] + 0.05, GY + 0.35, 11.0 + dz); r.rotation.y = Math.PI / 2; site.add(r); }
   solid0(POOL[0], POOL[1], POOL[2], POOL[3]);
   // green strips, playground, gravel
   const green = new THREE.Mesh(flatShape([...arc(37.4, 5.0, 9.6, -Math.PI / 2, 0), [47, 48.6], [45.6, 48.6], [45.6, 5.0], ...arc(37.4, 5.0, 8.2, 0, -Math.PI / 2)]), N.lawn);
@@ -410,28 +417,39 @@ function lounger(x, z, ry) {
   rbox(-0.8, 0.55, 0, 0.55, 0.06, 0.6, 0.03, N.fabricOut, { parent: g, rz: 0.75 });
   for (const [a, b] of [[-0.85, -0.28], [-0.85, 0.28], [0.85, -0.28], [0.85, 0.28]]) box(a - 0.03, 0, b - 0.03, a + 0.03, 0.22, b + 0.03, N.white, { parent: g });
 }
-for (let i = 0; i < 13; i++) { lounger(33.9, 11.7 + i * 1.05, 0); }
-solid0(32.9, 11.2, 34.9, 25.1);
-for (let i = 0; i < 6; i++) { lounger(43.4, 13.2 + i * 1.9, 0.6); solid0(42.5, 12.6 + i * 1.9, 44.3, 13.8 + i * 1.9); }
-for (const z of [14.3, 19.5, 24.7]) { cyl(32.95, GY + 1.2, z, 0.025, 0.025, 2.4, N.dark, { seg: 8, parent: site }); const u = new THREE.Mesh(new THREE.ConeGeometry(1.4, 0.45, 8, 1, true), N.umbrella); u.position.set(32.95, GY + 2.3, z); u.castShadow = true; site.add(u); }
-{ // lounge set south of the pool
-  const sofa = (x, z, w, ry) => { const g = new THREE.Group(); g.position.set(x, GY, z); g.rotation.y = ry; site.add(g); rbox(0, 0.22, 0, w, 0.44, 0.85, 0.05, N.dark, { parent: g }); rbox(0, 0.5, 0.05, w - 0.1, 0.14, 0.75, 0.05, N.fabricOut, { parent: g }); rbox(0, 0.72, 0.36, w, 0.45, 0.14, 0.05, N.fabricOut, { parent: g }); };
-  sofa(34.3, 30.6, 2.2, 0); sofa(38.6, 30.6, 2.2, 0); box(33.6, GY, 28.9, 35.0, GY + 0.38, 29.6, M.deck, { parent: site }); box(37.9, GY, 28.9, 39.3, GY + 0.38, 29.6, M.deck, { parent: site });
-  for (const x of [41.6, 43.3]) { cyl(x, GY + 0.36, 29.8, 0.4, 0.4, 0.04, M.deck, { parent: site }); cyl(x, GY + 0.18, 29.8, 0.04, 0.04, 0.36, N.dark, { parent: site, seg: 8 }); }
-  solid0(33.1, 28.8, 40.0, 31.1); solid0(41.1, 29.3, 43.8, 30.3);
+// west deck: 5 pairs of sun loungers with umbrellas (backrest to the west), as on the pool plan
+for (const [z1, z2, zu] of [[12.57, 13.89, 13.24], [15.4, 16.63, 15.98], [18.24, 19.56, 18.85], [20.78, 22.04, 21.36], [23.43, 24.75, 24.05]]) {
+  lounger(34.29, z1, 0); lounger(34.29, z2, 0); solid0(33.25, z1 - 0.34, 35.33, z2 + 0.34);
+  cyl(33.8, GY + 1.2, zu, 0.025, 0.025, 2.4, N.dark, { seg: 8, parent: site });
+  const u = new THREE.Mesh(new THREE.ConeGeometry(1.3, 0.42, 8, 1, true), N.umbrella); u.position.set(33.8, GY + 2.3, zu); u.castShadow = true; site.add(u);
 }
-treeRound(35.4, 9.0, 4.2, 2.0); treeRound(33.2, 27.2, 3.6, 1.6); treeRound(44.2, 26.2, 3.8, 1.7); treeRound(44.4, 11.6, 3.4, 1.5);
-for (const [x, z] of [[35.4, 9.0], [33.2, 27.2], [44.2, 26.2], [44.4, 11.6]]) solid0(x - 0.2, z - 0.2, x + 0.2, z + 0.2);
-// service building (WC / showers / gym room) + BBQ + tables
+// east deck: lounger + three lounge cubes
+lounger(43.35, 14.5, -1.15); solid0(42.6, 13.6, 44.1, 15.4);
+for (const [x, z] of [[43.5, 16.5], [43.2, 19.1], [43.1, 21.7]]) { rbox(x, GY + 0.22, z, 0.7, 0.44, 0.7, 0.06, N.fabricOut, { parent: site, ry: 0.45 }); solid0(x - 0.45, z - 0.45, x + 0.45, z + 0.45); }
+{ // south lounge (plan: corner sofas, armchairs, coffee tables)
+  const sofa = (x, z, w, ry) => { const g = new THREE.Group(); g.position.set(x, GY, z); g.rotation.y = ry; site.add(g); rbox(0, 0.22, 0, w, 0.44, 0.82, 0.05, N.dark, { parent: g }); rbox(0, 0.5, 0.05, w - 0.1, 0.14, 0.72, 0.05, N.fabricOut, { parent: g }); rbox(0, 0.72, 0.35, w, 0.45, 0.14, 0.05, N.fabricOut, { parent: g }); };
+  const chair = (x, z, ry) => { const g = new THREE.Group(); g.position.set(x, GY, z); g.rotation.y = ry; site.add(g); rbox(0, 0.22, 0, 0.75, 0.44, 0.75, 0.08, N.dark, { parent: g }); rbox(0, 0.5, 0.04, 0.62, 0.13, 0.62, 0.06, N.fabricOut, { parent: g }); rbox(0, 0.66, 0.31, 0.75, 0.34, 0.14, 0.06, N.fabricOut, { parent: g }); };
+  sofa(33.7, 28.3, 1.95, Math.PI / 2); box(33.35, GY, 30.05, 33.85, GY + 0.45, 30.55, M.deck, { parent: site });
+  chair(34.76, 30.3, Math.PI); chair(35.6, 30.3, Math.PI);
+  chair(39.1, 28.5, -Math.PI / 2); chair(39.1, 29.6, -Math.PI / 2);
+  box(40.6, GY, 28.1, 41.65, GY + 0.38, 29.4, M.deck, { parent: site }); box(41.9, GY, 28.55, 42.3, GY + 0.45, 29.05, N.white, { parent: site });
+  sofa(41.5, 30.3, 2.4, Math.PI); chair(43.4, 27.95, Math.PI / 2); chair(43.4, 29.1, Math.PI / 2);
+  solid0(33.2, 27.3, 34.2, 29.3); solid0(33.3, 29.9, 36.0, 30.8); solid0(38.6, 28.0, 42.4, 29.5); solid0(40.2, 29.85, 42.8, 30.8); solid0(42.9, 27.5, 43.9, 29.6);
+}
+treeRound(34.5, 9.4, 3.2, 1.2); treeRound(34.2, 26.3, 3.4, 1.3); treeRound(43.5, 26.3, 3.4, 1.3); treeRound(43.4, 11.9, 2.6, 1.0);
+for (const [x, z] of [[34.5, 9.4], [34.2, 26.3], [43.5, 26.3], [43.4, 11.9]]) solid0(x - 0.2, z - 0.2, x + 0.2, z + 0.2);
+// service building (pool plan): WC + showers, storage, common room with gym equipment; BBQ along its south side; dining tables to the east
 {
-  const x0 = 32.5, x1 = 38.4, z0 = -1.0, z1 = 8.2;
+  const x0 = 32.77, x1 = 41.38, z0 = 0.7, z1 = 6.2;
   gbox(x0, z0, x1, z1, 3.0, N.white, { cap: true });
-  box(x0 - 0.3, GY + 3.0, z0 - 0.3, x1 + 0.3, GY + 3.2, z1 + 0.3, N.white, { parent: site });
-  box(x0 - 0.01, GY + 0.3, z1 - 3.0, x0, GY + 2.7, z1 - 0.3, N.woodOut, { parent: site, cast: false });
-  for (const z of [0.2, 1.6, 3.0]) box(x1, GY, z, x1 + 0.02, GY + 2.1, z + 0.9, N.dark, { parent: site });
-  const gw = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.2), M.glass); gw.position.set((x0 + x1) / 2 + 1.2, GY + 1.3, z1 + 0.011); site.add(gw);
-  box(38.6, GY, 5.2, 41.0, GY + 0.9, 6.0, M.calacatta, { parent: site }); box(39.2, GY + 0.9, 5.3, 40.2, GY + 1.0, 5.9, N.dark, { parent: site }); solid0(38.6, 5.2, 41.0, 6.0);
-  for (const z of [0.4, 2.9, 5.5]) { cyl(43.2, GY + 0.74, z, 0.45, 0.45, 0.04, N.white, { parent: site }); cyl(43.2, GY + 0.37, z, 0.05, 0.05, 0.74, N.dark, { seg: 8, parent: site }); for (let k = 0; k < 4; k++) { const a = k * 1.57 + 0.3; rbox(43.2 + Math.cos(a) * 0.7, GY + 0.42, z + Math.sin(a) * 0.7, 0.42, 0.06, 0.42, 0.02, N.dark, { parent: site }); } solid0(42.5, z - 0.75, 43.9, z + 0.75); }
+  box(x0 - 0.3, GY + 3.0, z0 - 0.3, x1 + 0.3, GY + 3.2, z1 + 0.6, N.white, { parent: site });
+  box(x0 + 0.2, GY + 0.3, z1, x0 + 3.0, GY + 2.7, z1 + 0.01, N.woodOut, { parent: site, cast: false });
+  for (const x of [x0 + 0.4, x0 + 1.4]) box(x, GY, z1, x + 0.8, GY + 2.1, z1 + 0.02, N.dark, { parent: site });
+  box(35.1, GY, z1, 35.9, GY + 2.1, z1 + 0.02, N.dark, { parent: site });
+  const gw = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 2.3), M.glass); gw.rotation.y = Math.PI / 2; gw.position.set(x1 + 0.011, GY + 1.3, 3.1); site.add(gw);
+  box(x1, GY, 1.2, x1 + 0.03, GY + 2.5, 1.26, N.dark, { parent: site }); box(x1, GY, 4.94, x1 + 0.03, GY + 2.5, 5.0, N.dark, { parent: site });
+  box(37.6, GY, z1, 41.3, GY + 0.9, z1 + 0.65, M.calacatta, { parent: site }); box(38.6, GY + 0.9, z1 + 0.08, 39.8, GY + 1.0, z1 + 0.55, N.dark, { parent: site }); solid0(37.6, z1, 41.3, z1 + 0.65);
+  for (const z of [1.4, 3.7, 6.1]) { cyl(43.08, GY + 0.74, z, 0.45, 0.45, 0.04, N.white, { parent: site }); cyl(43.08, GY + 0.37, z, 0.05, 0.05, 0.74, N.dark, { seg: 8, parent: site }); for (let k = 0; k < 4; k++) { const a = k * 1.57 + 0.3; rbox(43.08 + Math.cos(a) * 0.7, GY + 0.42, z + Math.sin(a) * 0.7, 0.42, 0.06, 0.42, 0.02, N.dark, { parent: site }); } solid0(42.4, z - 0.75, 43.8, z + 0.75); }
   // refuse & recycling room
   gbox(33.0, -4.4, 38.2, -1.4, 2.3, N.woodOut, { cap: true });
 }
@@ -480,6 +498,71 @@ for (const [x, z] of [[35.4, 9.0], [33.2, 27.2], [44.2, 26.2], [44.4, 11.6]]) so
   box(cx0, yR, cz0, cx1, yR + 0.9, cz0 + 0.2, N.white); box(cx0, yR, cz1 - 0.2, cx1, yR + 0.9, cz1, N.white); box(cx0, yR, cz0, cx0 + 0.2, yR + 0.9, cz1, N.white); box(cx1 - 0.2, yR, cz0, cx1, yR + 0.9, cz1, N.white);
   for (const s of [[8.0, 37.0], [11.0, 39.5], [24.5, 40.0], [16.0, 41.5]]) { car(s[0], s[1], Math.PI / 2, carPaints[(s[0] | 0) % carPaints.length]); solid0(s[0] - 0.95, s[1] - 2.3, s[0] + 0.95, s[1] + 2.3); }
 }
+/* =====================================================================
+   RAMP + UNDERGROUND PARKING (Block C basement plan)
+   ===================================================================== */
+const solidsB = [], capsB = [];
+const solidB = (x0, z0, x1, z1) => solidsB.push([x0, z0, x1, z1]);
+const bbox = (x0, z0, x1, z1, mat, o = {}) => { const m = box(x0, BY, z0, x1, o.top ?? -3.5, z1, mat, { tile: o.tile }); if (o.solid !== false) solidB(x0, z0, x1, z1); if (o.cap !== false) capsB.push([x0, z0, x1, z1]); return m; };
+{
+  const groove = (() => { const c = mkC(256), g = c.getContext('2d'); g.fillStyle = '#8f8d89'; g.fillRect(0, 0, 256, 256); g.fillStyle = '#6d6b67'; for (let i = 0; i < 8; i++) { g.save(); g.translate(0, i * 32); g.beginPath(); g.moveTo(0, 0); g.lineTo(128, 14); g.lineTo(256, 0); g.lineTo(256, 6); g.lineTo(128, 20); g.lineTo(0, 6); g.fill(); g.restore(); } clouds(g, 256, mulberry32(4), '0,0,0', 10, 0.03, 0.08, 20, 60); const t = toTex(c); t.repeat.set(1.3, 6); return t; })();
+  N.ramp = S({ map: groove, roughness: 0.92 }, { out: true });
+  N.rampWall = S({ color: 0xc4c1bb, roughness: 0.95 }, { out: true });
+  N.epoxy = P({ color: 0xa9adb2, roughness: 0.3, clearcoat: 0.35 }, { room: 'basement' });
+  N.bwall = S({ color: 0xcfccc6, roughness: 0.95 }, { room: 'basement' });
+  N.bceil = S({ color: 0xbcbab5, roughness: 1 }, { room: 'basement' });
+  N.bline = S({ color: 0xf0f0ea, roughness: 0.7 }, { room: 'basement' });
+  N.byellow = S({ color: 0xe0b62c, roughness: 0.6 }, { room: 'basement' });
+  N.bdoor = S({ color: 0x5a5e63, metalness: 0.4, roughness: 0.5 }, { room: 'basement' });
+  N.tube = B({ color: 0xffffff }, { room: 'basement' });
+  // ramp surface + side walls (parapet 1.0 m above the yard) + closing wall at the yard where it dives under the slab
+  const dz = RAMP[3] - RAMP[1], dy = GY - BY, L = Math.hypot(dz, dy);
+  const rg = new THREE.PlaneGeometry(RAMP[2] - RAMP[0], L).rotateX(-Math.PI / 2), rm = new THREE.Mesh(rg, N.ramp);
+  rm.position.set((RAMP[0] + RAMP[2]) / 2, (GY + BY) / 2, (RAMP[1] + RAMP[3]) / 2); rm.rotation.x = Math.atan2(dy, dz); rm.receiveShadow = true; site.add(rm);
+  for (const [x0, x1] of [[RAMP[0] - 0.15, RAMP[0]], [RAMP[2], RAMP[2] + 0.15]]) {
+    box(x0, BY, RAMP[1], x1, GY + 1.0, RAMP[3], N.rampWall, { tile: 3 });
+    solid0(x0, RAMP[1], x1, RAMP_IN + 0.25); solidB(x0, RAMP[1], x1, RAMP[3]); cap0(x0, RAMP[1], x1, RAMP_IN); capsB.push([x0, RAMP[1], x1, RAMP[3]]);
+    box(x0, GY + 1.0, RAMP[1], x1, GY + 1.04, RAMP_IN, M.steel, { parent: site });
+  }
+  box(RAMP[0], GY - 0.3, RAMP_IN, RAMP[2], GY + 1.0, RAMP_IN + 0.25, N.rampWall); solid0(RAMP[0], RAMP_IN, RAMP[2], RAMP_IN + 0.25); cap0(RAMP[0], RAMP_IN, RAMP[2], RAMP_IN + 0.25);
+  textPlate('חניון תת־קרקעי · C', 2.2, 0.32, 30.0, GY + 0.6, RAMP_IN - 0.002, Math.PI, '#16181a', '#e8dcc2');
+  // basement floor / ceiling
+  const R = [[0.64, 33.78, 38.86, 44.73], [14.27, 29.98, 27.76, 33.78], [14.27, 28.16, 18.62, 29.98], [27.76, 28.86, 38.86, 33.78]];
+  for (const r of R) { floor(r[0], r[1], r[2], r[3], N.epoxy, 3, BY); ceil(r[0], r[1], r[2], r[3], N.bceil, -3.5); }
+  // perimeter walls
+  bbox(0.39, 33.53, 0.64, 44.98, N.bwall); bbox(0.39, 44.73, 39.11, 44.98, N.bwall); bbox(38.86, 28.61, 39.11, 44.98, N.bwall);
+  bbox(32.0, 28.61, 38.86, 28.86, N.bwall); bbox(27.51, 28.61, 28.0, 29.98, N.bwall);
+  bbox(18.62, 29.73, 27.51, 29.98, N.bwall); bbox(14.02, 27.91, 18.87, 28.16, N.bwall); bbox(14.02, 28.16, 14.27, 33.78, N.bwall);
+  bbox(0.39, 33.53, 14.27, 33.78, N.bwall); bbox(18.62, 28.16, 18.87, 29.98, N.bwall);
+  // core: stairs, lift C, electrical rooms; storage rooms; utility room
+  bbox(14.27, 28.16, 18.62, 31.9, N.bwall); box(15.9, BY, 31.9, 16.8, BY + 2.05, 31.92, N.bdoor);
+  bbox(19.6, 29.98, 22.7, 32.0, M.concrete); box(20.7, BY, 32.0, 21.6, BY + 2.08, 32.03, N.steelG); textPlate('C', 0.3, 0.3, 21.15, BY + 2.4, 32.035, 0, '#16181a', '#e8dcc2');
+  bbox(22.9, 29.98, 27.51, 34.1, N.bwall); for (const z of [30.6, 32.3]) box(22.88, BY, z, 22.9, BY + 2.05, z + 0.8, N.bdoor);
+  bbox(0.78, 38.7, 7.24, 40.9, N.bwall); bbox(0.78, 42.3, 7.24, 44.5, N.bwall);
+  for (let i = 0; i < 4; i++) { const x = 1.0 + i * 1.6; box(x, BY, 40.9, x + 0.8, BY + 2.0, 40.92, N.bdoor); box(x, BY, 42.28, x + 0.8, BY + 2.0, 42.3, N.bdoor); }
+  bbox(32.95, 40.1, 38.86, 44.73, N.bwall); box(33.6, BY, 40.08, 34.5, BY + 2.05, 40.1, N.bdoor);
+  for (const [x, z] of [[15.95, 34.06], [11.6, 42.5], [15.95, 42.5], [23.1, 42.5], [27.6, 42.5], [33.4, 33.9], [7.0, 33.9], [12.6, 33.9]]) {
+    bbox(x - 0.15, z - 0.3, x + 0.15, z + 0.3, N.bwall); box(x - 0.16, BY, z - 0.31, x + 0.16, BY + 0.5, z + 0.31, N.byellow);
+  }
+  // parking bays + cars
+  const ln = [];
+  const bayRow = (xs, z0, z1) => { for (const [a, b] of xs) { ln.push([a, z0, a, z1], [b, z0, b, z1]); } };
+  bayRow([[8.5, 11.0], [12.2, 14.7], [16.8, 19.3], [19.3, 21.85], [24.2, 26.8], [28.5, 31.0]], 39.4, 44.6);
+  ln.push([0.9, 34.2, 6.1, 34.2], [0.9, 36.9, 6.1, 36.9]);
+  for (const z of [30.7, 33.2, 34.3, 36.9, 39.5]) ln.push([33.4, z, 38.6, z]);
+  const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.004, 1), N.bline, ln.length), m4 = new THREE.Matrix4();
+  ln.forEach(([x0, z0, x1, z1], i) => { m4.makeScale(Math.max(0.1, Math.abs(x1 - x0)), 1, Math.max(0.1, Math.abs(z1 - z0))); m4.setPosition((x0 + x1) / 2, BY + 0.006, (z0 + z1) / 2); im.setMatrixAt(i, m4); }); scene.add(im);
+  for (const [x, z, ry, c] of [[9.75, 42.0, Math.PI / 2, 2], [17.95, 42.0, Math.PI / 2, 0], [25.5, 42.0, Math.PI / 2, 3], [36.0, 35.6, 0, 1], [3.5, 35.55, 0, 5]]) {
+    const g = car(x, z, ry, carPaints[c], scene); g.position.y = BY;
+    if (ry) solidB(x - 0.95, z - 2.3, x + 0.95, z + 2.3); else solidB(x - 2.3, z - 0.95, x + 2.3, z + 0.95);
+  }
+  // LED tube lights
+  const tubes = []; for (let x = 3; x < 38; x += 4) for (const z of [35.5, 38.5, 42.0]) tubes.push([x, z]); for (let x = 29; x < 38; x += 4) tubes.push([x, 31.0]);
+  const ti = new THREE.InstancedMesh(new THREE.BoxGeometry(1.2, 0.04, 0.06), N.tube, tubes.length);
+  tubes.forEach(([x, z], i) => { m4.makeTranslation(x, -3.53, z); ti.setMatrixAt(i, m4); }); scene.add(ti);
+  solidB(-1, 27, 0.39, 46); solidB(39.11, 27, 40, 46);
+}
+
 // keep walkers on the plot + public sidewalk
 solid0(-20.5, -17, -19.5, 52); solid0(58.4, -17, 59.4, 62); solid0(-20.5, -17, 59.4, -16); solid0(-20.5, 60.2, 59.4, 61.2);
 
