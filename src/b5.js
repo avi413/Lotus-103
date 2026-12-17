@@ -417,15 +417,71 @@ for (const x of [2.6, 4.6, 6.6, 8.6, 10.6]) palm(x + 0.3, 7.55, 5.2 + (x % 3) * 
   for (let i = 0; i < 26; i++) { const r = 0.25 + b2() * 0.25; m4.compose(new THREE.Vector3(1.9 + b2() * 10.0, GY + 0.36 + r * 0.6, 7.05 + b2() * 1.0), q, new THREE.Vector3(r, r * 0.8, r)); bush.setMatrixAt(i, m4); c.setHSL(0.25 + b2() * 0.05, 0.42, 0.18 + b2() * 0.1); bush.setColorAt(i, c); }
   bush.castShadow = true; scene.add(bush); }
 textPlate('LOTUS RESIDENCES · A · B', 2.6, 0.22, 6.9, GY + 0.62, 6.805, Math.PI, '#1c1d1f', '#e8dcc2');
-// storage rooms
 function storeRow(x0, z0, x1, z1, n, doorFace) {
   gbox(x0, z0, x1, z1, 2.78, N.core, { cap: true });
   const w = (x1 - x0) / n;
   for (let i = 0; i < n; i++) { const a = x0 + i * w + 0.25, b = a + 0.8; if (doorFace === 's') box(a, GY, z1, b, GY + 2.05, z1 + 0.02, N.woodG); else box(a, GY, z0 - 0.02, b, GY + 2.05, z0, N.woodG); }
 }
-storeRow(1.1, 8.6, 12.84, 10.5, 8, 's');
-storeRow(-7.3, 4.4, -3.0, 6.3, 3, 'n'); storeRow(-7.3, 8.6, -3.0, 10.9, 3, 's');
-storeRow(mx(-3.0), 4.4, mx(-7.3), 6.3, 3, 'n'); storeRow(mx(-3.0), 9.9, mx(-7.3), 11.0, 3, 's');
+// storage rooms (ground plan): labelled doors; storage A103 is fully built inside
+function namePlate(txt, x, y, z, ry, accent = false) { textPlate(txt, 0.42, 0.13, x, y, z, ry, accent ? '#1f5f52' : '#1c1d1f', accent ? '#ffffff' : '#e8dcc2'); }
+function storeRoom(x0, z0, x1, z1, name, face, o = {}) {      // closed room: wall block, door leaf + name plate on `face`
+  gbox(x0, z0, x1, z1, 2.78, N.core, { cap: true });
+  const along = face === 's' || face === 'n', a0 = along ? x0 : z0, a1 = along ? x1 : z1, w = Math.min(0.8, a1 - a0 - 0.3);
+  const da = o.door ?? a1 - 0.12 - w, db = da + w;
+  const t = 0.025, at = face === 's' ? z1 : face === 'n' ? z0 : face === 'e' ? x1 : x0, sg = face === 's' || face === 'e' ? 1 : -1;
+  if (along) { box(da, GY, Math.min(at, at + sg * t), db, GY + 2.05, Math.max(at, at + sg * t), N.woodG); box(db - 0.12, GY + 1.0, Math.min(at, at + sg * 0.06), db - 0.08, GY + 1.03, Math.max(at, at + sg * 0.06), N.steelG); }
+  else { box(Math.min(at, at + sg * t), GY, da, Math.max(at, at + sg * t), GY + 2.05, db, N.woodG); box(Math.min(at, at + sg * 0.06), GY + 1.0, db - 0.12, Math.max(at, at + sg * 0.06), GY + 1.03, db - 0.08, N.steelG); }
+  if (name) {
+    const ry = face === 's' ? 0 : face === 'n' ? Math.PI : face === 'e' ? Math.PI / 2 : -Math.PI / 2, c = (da + db) / 2, off = at + sg * 0.032;
+    if (along) namePlate('ΑΠΟΘ. ' + name, c, GY + 1.62, off, ry); else namePlate('ΑΠΟΘ. ' + name, off, GY + 1.62, c, ry);
+  }
+}
+// west of lobby A: A202 · A201 · A104 (doors south, onto the entrance path), A101 behind the lift
+[['A202', -7.09, -5.64], ['A201', -5.64, -4.37], ['A104', -4.37, -3.04]].forEach(([n, a, b]) => storeRoom(a, 4.83, b, 6.78, n, 's'));
+storeRoom(-2.95, 3.23, 0.0, 4.2, 'A101', 'n');
+// south cluster A102/A302 | corridor | A301/A304
+gbox(-7.45, 8.3, -3.04, 8.53, 2.78, N.core, { cap: true });
+storeRoom(-7.45, 8.53, -5.5, 9.68, 'A102', 'e'); storeRoom(-7.45, 9.68, -5.5, 10.93, 'A302', 'e');
+storeRoom(-4.7, 8.53, -3.04, 9.68, 'A301', 'w'); storeRoom(-4.7, 9.68, -3.04, 10.93, 'A304', 'w');
+// B side (mirror)
+[[-7.09, -5.64], [-5.64, -4.37], [-4.37, -3.04]].forEach(([a, b]) => storeRoom(mx(b), 4.83, mx(a), 6.78, '', 's'));
+gbox(mx(-3.04), 8.3, mx(-7.45), 8.53, 2.78, N.core, { cap: true });
+storeRoom(mx(-5.5), 8.53, mx(-7.45), 9.68, '', 'w'); storeRoom(mx(-5.5), 9.68, mx(-7.45), 10.93, '', 'w');
+storeRoom(mx(-3.04), 8.53, mx(-4.7), 9.68, '', 'e'); storeRoom(mx(-3.04), 9.68, mx(-4.7), 10.93, '', 'e');
+// storage row under the light well (plan: B203 B301 A401 B101 B102 A103 B303 B204, 1.30–1.35 × 1.75, doors south)
+const SROW = [1.09, 2.61, 4.02, 5.34, 6.79, 8.17, 9.61, 11.02, 12.43], SNAMES = ['B203', 'B301', 'A401', 'B101', 'B102', 'A103', 'B303', 'B204'];
+gbox(1.09, 8.2, 12.43, 8.32, 2.78, N.core, { cap: true });                          // back wall (duct / riser behind)
+SNAMES.forEach((n, i) => { if (n !== 'A103') storeRoom(SROW[i] + (i ? 0.05 : 0), 8.32, SROW[i + 1] - 0.05, 10.2, n, 's'); });
+const ST = {
+  wall: S({ color: 0xeeece8, roughness: 0.9 }, { room: 'ground' }),
+  floor: P({ map: TX.lobbyG, roughness: 0.4, clearcoat: 0.2 }, { room: 'ground' }),
+  rack: S({ color: 0x2a2c2f, metalness: 0.6, roughness: 0.4 }, { room: 'ground' }),
+  shelf: S({ color: 0xd9d4cb, roughness: 0.6 }, { room: 'ground' }),
+  boxK: S({ color: 0xb48a5c, roughness: 0.95 }, { room: 'ground' }),
+  boxW: S({ color: 0xe9e6e0, roughness: 0.5 }, { room: 'ground' }),
+  boxG: S({ color: 0x5f6a70, roughness: 0.45 }, { room: 'ground' }),
+  case: P({ color: 0x1e2a36, roughness: 0.35, clearcoat: 0.6 }, { room: 'ground' })
+};
+{ // ΑΠΟΘ. A103 — x 8.22…9.56, z 8.32…10.1 (1.30 × 1.75 clear), door 0.80 in the south wall, opens inward
+  const X0 = 8.17, X1 = 9.61, Z0 = 8.32, Z1 = 10.2, h = 2.78;
+  gbox(X0, Z0, X0 + 0.06, Z1, h, ST.wall, { cap: true }); gbox(X1 - 0.06, Z0, X1, Z1, h, ST.wall, { cap: true });
+  gbox(X0, Z1 - 0.1, 8.62, Z1, h, ST.wall, { cap: true }); gbox(9.48, Z1 - 0.1, X1, Z1, h, ST.wall, { cap: true });
+  box(8.62, GY + 2.1, Z1 - 0.1, 9.48, GY + h, Z1, ST.wall);
+  box(X0, GY + 2.5, Z0, X1, GY + 2.52, Z1 - 0.1, ST.wall);                              // ceiling
+  gfloor(X0 + 0.06, Z0, X1 - 0.06, Z1 - 0.1, ST.floor, 1.2, 0.012, null);
+  box(8.55, GY + 2.47, 9.0, 9.25, GY + 2.5, 9.25, M.led, { cast: false });
+  addDoor({ hx: 9.47, hz: Z1 - 0.05, y0: GY, dir: [-1, 0], open: [0, -1], w: 0.84, h: 2.08, t: 0.045, mat: N.woodG, center: [9.05, Z1 + 0.2], dist: 1.6 });
+  namePlate('ΑΠΟΘ. A103', 9.05, GY + 2.25, Z1 + 0.006, 0, true);
+  // metal shelving on the west and north walls
+  const rack = (x0, z0, x1, z1) => { for (const [a, b] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1]]) box(a - 0.02, GY, b - 0.02, a + 0.02, GY + 2.1, b + 0.02, ST.rack); for (const y of [0.15, 0.6, 1.05, 1.5, 1.95]) box(x0, GY + y, z0, x1, GY + y + 0.025, z1, ST.shelf); };
+  rack(8.25, 8.36, 8.7, 10.0); rack(8.72, 8.36, 9.52, 8.78);
+  const bx = (x, y, z, w, hh, d, m) => box(x - w / 2, GY + y, z - d / 2, x + w / 2, GY + y + hh, z + d / 2, m);
+  bx(8.47, 0.175, 8.7, 0.38, 0.3, 0.42, ST.boxK); bx(8.47, 0.175, 9.25, 0.38, 0.26, 0.5, ST.boxW); bx(8.47, 0.625, 8.9, 0.38, 0.32, 0.55, ST.boxG);
+  bx(8.47, 0.625, 9.6, 0.38, 0.28, 0.4, ST.boxK); bx(8.47, 1.075, 9.0, 0.36, 0.3, 0.7, ST.boxW); bx(8.47, 1.525, 8.75, 0.36, 0.22, 0.4, ST.boxK);
+  bx(8.95, 0.175, 8.57, 0.38, 0.3, 0.38, ST.boxG); bx(9.3, 0.625, 8.57, 0.36, 0.26, 0.38, ST.boxK); bx(9.0, 1.075, 8.57, 0.4, 0.2, 0.38, ST.boxW);
+  rbox(9.42, GY + 0.36, 9.6, 0.22, 0.68, 0.42, 0.05, ST.case); rbox(9.42, GY + 0.31, 9.15, 0.2, 0.58, 0.36, 0.05, ST.boxG);
+  solid0(8.22, 8.36, 8.72, 10.02); solid0(8.72, 8.36, 9.54, 8.8); solid0(9.3, 8.95, 9.54, 9.83);
+}
 gbox(6.1, 11.3, 8.4, 16.2, 2.78, N.core, { cap: true });
 // linear LED lights in the parking ceiling (render)
 {
@@ -433,28 +489,57 @@ gbox(6.1, 11.3, 8.4, 16.2, 2.78, N.core, { cap: true });
   const im = new THREE.InstancedMesh(new THREE.BoxGeometry(2.4, 0.03, 0.06), M.led, L.length), m4 = new THREE.Matrix4();
   L.forEach(([x, z], i) => { m4.makeTranslation(x, -0.45, z); im.setMatrixAt(i, m4); }); scene.add(im);
 }
-// parking bays + parked cars
+// parking bays + parked cars — bays measured from the ground-floor plan; names painted on the floor
 const lines = [];
 const bays = (x0, x1, z0, z1, n, alongX = true) => {
   if (alongX) { const w = (x1 - x0) / n; for (let i = 0; i <= n; i++) lines.push([x0 + i * w, z0, x0 + i * w, z1]); return Array.from({ length: n }, (_, i) => [x0 + (i + 0.5) * w, (z0 + z1) / 2, Math.PI / 2]); }
   const w = (z1 - z0) / n; for (let i = 0; i <= n; i++) lines.push([x0, z0 + i * w, x1, z0 + i * w]); return Array.from({ length: n }, (_, i) => [(x0 + x1) / 2, z0 + (i + 0.5) * w, 0]);
 };
-const spots = [
-  ...bays(-12.24, -7.09, 1.3, 5.9, 2), ...bays(-6.84, -3.2, 1.3, 4.3, 1), ...bays(0.2, 5.1, 1.9, 5.0, 2), ...bays(7.1, 9.6, 1.9, 5.0, 1), ...bays(11.1, 13.6, 1.9, 5.0, 1), ...bays(17.1, 20.5, 1.3, 4.3, 1), ...bays(21.0, 25.8, 1.3, 5.9, 2),
-  ...bays(-12.24, -6.3, 10.7, 15.1, 2), ...bays(0.2, 6.0, 10.7, 14.4, 2), ...bays(8.5, 13.6, 10.7, 14.4, 2), ...bays(20.1, 25.8, 10.7, 15.1, 2),
-  ...bays(5.6, 26.5, 21.1, 25.7, 8),
-  ...bays(PW + 1.2, PW + 6.2, -3.4, 1.6, 2, false), ...bays(PW + 1.2, PW + 6.2, 9.2, 16.7, 3, false),
-  ...bays(6.0, 11.0, 27.0, 32.0, 2, false), ...bays(6.0, 11.0, 34.5, 39.5, 2, false), ...bays(24.0, 29.0, 34.0, 39.0, 2, false), ...bays(31.5, 36.0, PN + 0.2, -0.5, 1)
+const bayTexts = [];
+function bayText(txt, x, z, ry, accent = false) {
+  const c = mkC(512, 192), g = c.getContext('2d'); g.fillStyle = accent ? '#ffffff' : '#f2f2f0'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 112px Heebo, Arial, sans-serif'; g.fillText(txt, 256, 100);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.56).rotateX(-Math.PI / 2), S({ map: toTex(c, true, false), transparent: true, roughness: 0.7, depthWrite: false }, { room: 'pilotis' }));
+  m.position.set(x, GY + 0.018, z); m.rotation.y = ry; site.add(m); bayTexts.push(m); return m;
+}
+const spots = [], carAt = [];
+const addBays = (list, names, cars, mir = false) => list.forEach((s, i) => { spots.push(s); if (cars[i]) carAt.push(s); if (names && names[i]) bayText(names[i], s[0], s[1] - (s[2] ? 1.7 : 0), s[2] ? Math.PI : -Math.PI / 2, names[i] === 'P A103'); });
+// block A — west pilotis (mirrored for block B where the ramp allows)
+const WB = [
+  [[-12.45, -7.4, 0.6, 7.6, 3, false], ['P A301', 'P A102', 'P A202'], [1, 0, 1]],
+  [[-12.45, -7.4, 8.5, 10.95, 1, false], ['P A302'], [1]],
+  [[-6.4, -3.9, 0.0, 4.7, 1, true], ['P A201'], [1]],
+  [[-12.45, -6.35, 11.0, 16.6, 2, true], ['P A401', 'P A401'], [1, 0]],
+  [[-6.0, -3.3, 11.0, 16.6, 1, true], ['P A303'], [1]]
 ];
+for (const [b, n, c] of WB) addBays(bays(...b), n, c);
+for (const [b, n, c] of WB) { const [x0, x1, ...r] = b; addBays(bays(Math.max(mx(x1), 0), Math.min(mx(x0), 26.2), ...r), null, c.map((v, i) => (v + i + 1) % 2)); }
+addBays(bays(-15.43, -12.66, 11.0, 16.6, 1, true), ['P A103'], [0]);                       // ★ P A103
+addBays(bays(-20.53, -18.2, -2.37, 2.43, 1, true), ['P A104'], [1]);
+addBays(bays(-20.53, -18.2, 8.5, 13.9, 1, true), ['P A204'], [1]);
+addBays(bays(-20.53, -18.2, 14.6, 19.4, 1, true), ['P extra'], [0]);
+addBays([...bays(0.2, 5.1, 1.9, 5.0, 2), ...bays(7.1, 9.6, 1.9, 5.0, 1), ...bays(11.1, 13.6, 1.9, 5.0, 1)], null, [1, 0, 1, 0]);
+addBays([...bays(0.2, 6.0, 11.35, 16.3, 2), ...bays(8.5, 13.6, 11.35, 16.3, 2)], null, [1, 0, 0, 1]);
+addBays(bays(5.6, 26.5, 21.1, 25.7, 8), null, [1, 0, 1, 1, 0, 1, 0, 1]);
+addBays([...bays(6.0, 11.0, 27.0, 32.0, 2, false), ...bays(6.0, 11.0, 34.5, 39.5, 2, false), ...bays(24.0, 29.0, 34.0, 39.0, 2, false), ...bays(31.5, 36.0, PN + 0.2, -0.5, 1)], null, [1, 0, 1, 1, 0, 1, 1]);
 {
   const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.004, 1), N.paint, lines.length), m4 = new THREE.Matrix4();
   lines.forEach(([x0, z0, x1, z1], i) => { m4.makeScale(Math.max(0.1, Math.abs(x1 - x0)), 1, Math.max(0.1, Math.abs(z1 - z0))); m4.setPosition((x0 + x1) / 2, GY + 0.014, (z0 + z1) / 2); im.setMatrixAt(i, m4); });
   site.add(im);
   gfloor(9.6, 1.9, 11.1, 5.0, N.paint, 1, 0.013); gfloor(7.7, 3.0, 9.0, 4.3, N.paintBlue, 1, 0.016); gfloor(11.7, 3.0, 13.0, 4.3, N.paintBlue, 1, 0.016);
 }
+{ // ★ my bay: tinted surface, bold outline, wheel stop and a sign on a post at the head of the bay
+  const X0 = -15.43, X1 = -12.66, Z0 = 11.0, Z1 = 16.6, myM = S({ color: 0x2f8f7a, roughness: 0.75, transparent: true, opacity: 0.42, depthWrite: false }, { room: 'pilotis' });
+  gfloor(X0 + 0.08, Z0 + 0.08, X1 - 0.08, Z1 - 0.08, myM, 1, 0.011);
+  const acc = S({ color: 0x3fb89c, roughness: 0.6 }, { room: 'pilotis' });
+  for (const [a, b, c, d] of [[X0, Z0, X1, Z0 + 0.12], [X0, Z1 - 0.12, X1, Z1], [X0, Z0, X0 + 0.12, Z1], [X1 - 0.12, Z0, X1, Z1]]) box(a, GY, b, c, GY + 0.02, d, acc, { parent: site, cast: false });
+  rbox((X0 + X1) / 2, GY + 0.06, Z1 - 0.55, 1.6, 0.12, 0.16, 0.04, N.dark, { parent: site });
+  cyl(X0 + 0.25, GY + 1.0, Z1 - 0.2, 0.035, 0.035, 2.0, N.pole, { seg: 10, parent: site }); solid0(X0 + 0.18, Z1 - 0.27, X0 + 0.32, Z1 - 0.13);
+  textPlate('P A103', 0.62, 0.3, X0 + 0.25, GY + 1.72, Z1 - 0.22, Math.PI, '#1f5f52', '#ffffff');
+  textPlate('החניה שלי', 0.62, 0.18, X0 + 0.25, GY + 1.45, Z1 - 0.22, Math.PI, '#f2f2f0', '#1f5f52');
+}
 {
-  const R = mulberry32(8), used = [0, 2, 3, 6, 8, 10, 12, 15, 17, 19, 20, 23, 25, 27, 29, 31, 33];
-  for (const i of used) { const s = spots[i]; if (!s) continue; car(s[0], s[1], s[2] + (R() - 0.5) * 0.04, carPaints[(R() * carPaints.length) | 0]); if (s[2]) solid0(s[0] - 0.95, s[1] - 2.3, s[0] + 0.95, s[1] + 2.3); else solid0(s[0] - 2.3, s[1] - 0.95, s[0] + 2.3, s[1] + 0.95); }
+  const R = mulberry32(8);
+  for (const s of carAt) { car(s[0], s[1], s[2] + (R() - 0.5) * 0.04, carPaints[(R() * carPaints.length) | 0]); if (s[2]) solid0(s[0] - 0.95, s[1] - 2.3, s[0] + 0.95, s[1] + 2.3); else solid0(s[0] - 2.3, s[1] - 0.95, s[0] + 2.3, s[1] + 0.95); }
   for (const x of [-30, -18, 14, 22]) car(x, PN - 2.6, 0, carPaints[(R() * carPaints.length) | 0], city);
 }
 downlights([[6.0, -1.0], [6.0, 1.5], [6.0, 4.0], [3.0, 5.9], [10.6, 5.9], [0.4, 7.5]], -0.44);
@@ -484,14 +569,167 @@ for (const z of [14.4, 16.3, 19.0, 21.8]) { lounger(41.6, z, -1.0); solid0(40.9,
 }
 treeRound(32.2, 9.0, 3.2, 1.2); treeRound(32.6, 25.4, 3.4, 1.3); treeRound(41.4, 25.7, 3.4, 1.3); treeRound(41.5, 11.6, 2.6, 1.0);
 for (const [x, z] of [[32.2, 9.0], [32.6, 25.4], [41.4, 25.7], [41.5, 11.6]]) solid0(x - 0.2, z - 0.2, x + 0.2, z + 0.2);
-// service building: WC + showers block, storage, common room with gym equipment, BBQ counter; dining tables to the east
+// ===== SERVICE BUILDING (pool plan): showers + WCs + vanity | sauna | gym; outdoor showers, BBQ; dining tables to the east =====
+const SV = {
+  wall: S({ color: 0xefede9, roughness: 0.9 }, { room: 'service' }),
+  tile: P({ map: T.onyxGray, roughness: 0.16, clearcoat: 0.6, clearcoatRoughness: 0.08 }, { room: 'service' }),
+  floor: P({ map: TX.lobbyG, roughness: 0.32, clearcoat: 0.3 }, { room: 'service' }),
+  wet: P({ color: 0x8e8c88, roughness: 0.5, bumpMap: TX.rubber, bumpScale: 0.4 }, { room: 'service' }),
+  ceil: S({ color: 0xf7f7f5, roughness: 0.95 }, { room: 'service' }),
+  rubber: S({ color: 0x2b2d30, roughness: 1, bumpMap: TX.rubber, bumpScale: 1.4 }, { room: 'service' }),
+  sauna: S({ map: texWood({ base: [204, 162, 114], lines: 60, grain: 0.07, rows: 10, planks: true, vary: 14, seed: 21 }), roughness: 0.62 }, { room: 'service' }),
+  saunaD: S({ map: T.woodDark, roughness: 0.55 }, { room: 'service' }),
+  ceramic: P({ color: 0xfbfbfa, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.03 }, { room: 'service' }),
+  chrome: S({ color: 0xe2e4e6, metalness: 1, roughness: 0.08 }, { room: 'service' }),
+  mirror: S({ color: 0xdfe5e8, metalness: 0.65, roughness: 0.07 }, { room: "service" }),
+  black: S({ color: 0x1b1c1e, metalness: 0.55, roughness: 0.35 }, { room: 'service' }),
+  steel: S({ color: 0xb9bdc1, metalness: 1, roughness: 0.3 }, { room: 'service' }),
+  pad: S({ color: 0x232427, roughness: 0.65 }, { room: 'service' }),
+  stone: P({ map: T.calacatta, roughness: 0.15, clearcoat: 0.8 }, { room: 'service' }),
+  door: S({ color: 0xe4e1db, roughness: 0.5 }, { room: 'service' }),
+  stones: S({ color: 0x55524e, roughness: 1, bumpMap: TX.rubber, bumpScale: 3 }, { room: 'service' }),
+  screen: P({ color: 0x0a0c0e, roughness: 0.05, clearcoat: 1 }, { room: 'service' }),
+  bronze: P({ color: 0xb08860, roughness: 0.04, transparent: true, opacity: 0.32, side: THREE.DoubleSide, depthWrite: false }, { room: 'service' }),
+  plate: S({ color: 0x111214, metalness: 0.4, roughness: 0.5 }, { room: 'service' }),
+  mat: S({ color: 0x3f6b62, roughness: 0.9 }, { room: 'service' })
+};
+const OUTS = { tile: P({ map: T.onyxGray, color: 0x8d8880, roughness: 0.2, clearcoat: 0.5 }, { out: true }), chrome: S({ color: 0xdfe1e3, metalness: 1, roughness: 0.1 }, { out: true }) };
+// wall along its long axis with openings [a, b, top, sill=0]; collisions + top-view caps
+function gwall(x0, z0, x1, z1, mat, holes = [], h = 3.0, tile) {
+  const ax = x1 - x0 >= z1 - z0, A1 = ax ? x1 : z1;
+  const seg = (a, b, y0, y1, sol) => { if (b - a < 1e-3 || y1 - y0 < 1e-3) return; const r = ax ? [a, z0, b, z1] : [x0, a, x1, b]; box(r[0], GY + y0, r[1], r[2], GY + y1, r[3], mat, { tile }); if (sol) { solid0(...r); cap0(...r); } };
+  let cur = ax ? x0 : z0;
+  for (const [a, b, top = 2.1, sill = 0] of holes.slice().sort((p, q) => p[0] - q[0])) { seg(cur, a, 0, h, true); seg(a, b, top, h, false); seg(a, b, 0, sill, sill > 0.3); cur = b; }
+  seg(cur, A1, 0, h, true);
+}
+const line = (x0, z0, x1, z1, y0, y1, m) => box(x0, GY + y0, z0, x1, GY + y1, z1, m, { tile: 1.2, cast: false });   // thin lining
 {
-  gbox(30.9, 0.3, 35.0, 5.9, 3.0, N.white, { cap: true }); gbox(35.0, 0.3, 39.6, 5.0, 3.0, N.white, { cap: true });
+  const HC = 2.75;                                                                       // interior ceiling
+  // ---- shell
+  gwall(30.9, 0.29, 36.13, 0.47, SV.wall);                                               // north (WC block + sauna)
+  gwall(36.13, 0.29, 39.66, 0.47, SV.wall, [[36.6, 39.2, 2.65, 1.95]]);                  // gym north, clerestory strip
+  glazeX(36.6, 39.2, 0.38, GY + 1.95, GY + 2.65, 4);
+  gwall(30.9, 0.47, 31.1, 5.95, SV.wall);                                                 // west
+  gwall(31.1, 4.95, 34.45, 5.05, SV.wall);                                                // south (vanity / outdoor showers)
+  gwall(34.3, 3.35, 34.45, 5.05, SV.wall, [[3.45, 4.35]]);                               // WC block entrance from the passage
+  gwall(34.15, 0.47, 34.3, 3.35, SV.wall);                                               // sauna west
+  gwall(34.3, 3.24, 35.95, 3.35, SV.wall);                                               // sauna south
+  gwall(35.95, 0.47, 36.13, 4.85, SV.wall, [[2.48, 3.18], [3.55, 4.5]]);                 // sauna east / gym west: sauna door, gym door
+  gwall(36.13, 4.85, 39.66, 5.0, SV.wall);                                               // gym south (BBQ counter outside)
+  solid0(39.48, 0.47, 39.66, 4.85); box(39.48, GY, 0.29, 39.66, GY + 0.08, 5.0, SV.black);
+  glazeZ(0.47, 4.85, 39.57, GY + 0.08, GY + 2.72, 4);                                     // gym: full-height glass to the pool deck
+  box(39.48, GY + 2.72, 0.29, 39.66, GY + 3.0, 5.0, SV.wall);
+  // ---- partitions
+  gwall(32.2, 0.47, 32.3, 2.1, SV.wall, [], HC); gwall(33.25, 0.47, 33.35, 2.1, SV.wall, [], HC);
+  gwall(31.1, 2.1, 34.15, 2.2, SV.wall, [[31.38, 32.1], [32.42, 33.14], [33.4, 34.12]], HC);
+  gwall(31.1, 3.35, 32.2, 3.45, SV.wall, [], HC); gwall(32.2, 3.35, 32.3, 4.95, SV.wall, [[3.52, 4.24]], HC);
+  gwall(32.0, 5.05, 32.08, 5.9, N.white, [], 2.3); gwall(33.0, 5.05, 33.1, 5.9, N.white, [], 2.3);
+  // ---- floors & ceilings
+  gfloor(31.1, 0.47, 34.3, 4.95, SV.floor, 1.2, 0.012, null); gfloor(34.3, 0.47, 35.95, 3.24, SV.saunaD, 1.0, 0.012, null);
+  gfloor(36.13, 0.47, 39.48, 4.85, SV.rubber, 1.0, 0.012, null);
+  gfloor(31.1, 0.47, 32.2, 1.3, SV.wet, 1, 0.016, null); gfloor(31.1, 4.05, 32.2, 4.95, SV.wet, 1, 0.016, null);
+  ceil(31.1, 0.47, 39.48, 4.95, SV.ceil, GY + HC); ceil(34.3, 3.35, 35.95, 5.95, SV.ceil, GY + HC);
+  // ---- labels on doors
+  textPlate('WC', 0.3, 0.12, 32.78, GY + 2.25, 2.21, 0, '#1c1d1f', '#e8dcc2'); textPlate('WC', 0.3, 0.12, 33.76, GY + 2.25, 2.21, 0, '#1c1d1f', '#e8dcc2');
+  textPlate('SHOWER', 0.5, 0.12, 31.74, GY + 2.25, 2.21, 0, '#1c1d1f', '#e8dcc2');
+  textPlate('SAUNA', 0.5, 0.13, 36.14, GY + 2.3, 2.83, Math.PI / 2, '#1c1d1f', '#e8dcc2'); textPlate('GYM', 0.4, 0.13, 35.94, GY + 2.3, 4.03, -Math.PI / 2, '#1c1d1f', '#e8dcc2');
+  textPlate('WC · SHOWERS', 0.8, 0.13, 34.46, GY + 2.3, 3.9, Math.PI / 2, '#1c1d1f', '#e8dcc2');
+  // ---- doors (open automatically when you come close)
+  for (const [a, cx] of [[31.38, 31.74], [32.42, 32.78], [33.4, 33.76]]) addDoor({ hx: a + 0.02, hz: 2.15, y0: GY, dir: [1, 0], open: [0, -1], w: 0.68, mat: SV.door, center: [cx, 2.15], dist: 1.3 });
+  addDoor({ hx: 32.25, hz: 3.54, y0: GY, dir: [0, 1], open: [-1, 0], w: 0.68, mat: SV.door, center: [32.25, 3.88], dist: 1.3 });
+  addDoor({ hx: 34.37, hz: 4.33, y0: GY, dir: [0, -1], open: [-1, 0], w: 0.86, mat: SV.door, center: [34.37, 3.9], dist: 1.6 });
+  addDoor({ hx: 36.04, hz: 3.16, y0: GY, dir: [0, -1], open: [1, 0], w: 0.66, mat: SV.bronze, t: 0.02, center: [36.04, 2.83], dist: 1.3, handle: SV.saunaD });
+  addDoor({ hx: 36.04, hz: 4.48, y0: GY, dir: [0, -1], open: [1, 0], w: 0.91, mat: M.glass, t: 0.02, center: [36.04, 4.03], dist: 1.8 });
+
+  // ---- WC 1 + WC 2 (wall-hung toilets, flush plates, tiled back wall)
+  for (const [x0, x1] of [[32.3, 33.25], [33.35, 34.15]]) {
+    const cx = (x0 + x1) / 2; line(x0, 0.47, x1, 0.49, 0, 2.4, SV.tile);
+    box(x0, GY, 0.49, x1, GY + 1.05, 0.66, SV.tile, { tile: 1.2 }); solid0(x0, 0.47, x1, 0.66);
+    rbox(cx, GY + 0.34, 0.92, 0.36, 0.3, 0.52, 0.12, SV.ceramic); rbox(cx, GY + 0.5, 0.92, 0.38, 0.035, 0.54, 0.015, SV.ceramic); solid0(cx - 0.2, 0.66, cx + 0.2, 1.18);
+    box(cx - 0.12, GY + 1.12, 0.49, cx + 0.12, GY + 1.28, 0.5, SV.black, { cast: false });
+    cyl(x1 - 0.1, GY + 0.78, 1.0, 0.012, 0.012, 0.62, SV.chrome, { rx: Math.PI / 2, seg: 10 }); cyl(x0 + 0.08, GY + 0.8, 0.95, 0.06, 0.06, 0.1, SV.chrome, { rz: Math.PI / 2 });
+  }
+  // ---- showers: north (1) and south (2) — tiled walls, rain head, glass screen, niche
+  const shower = (x0, z0, x1, z1, headZ, screenZ, dir) => {
+    for (const [a, b, c, d] of [[x0, z0, x1, z0 + 0.02], [x0, z1 - 0.02, x1, z1], [x0, z0, x0 + 0.02, z1], [x1 - 0.02, z0, x1, z1]]) line(a, b, c, d, 0, 2.4, SV.tile);
+    const hx = (x0 + x1) / 2;
+    cyl(hx, GY + 2.25, headZ + dir * 0.22, 0.13, 0.13, 0.012, SV.chrome); cyl(hx, GY + 2.3, headZ + dir * 0.11, 0.01, 0.01, 0.22, SV.chrome, { rx: Math.PI / 2, seg: 8 });
+    cyl(hx, GY + 1.35, headZ + dir * 0.03, 0.012, 0.012, 1.9, SV.chrome, { seg: 8 }); box(hx - 0.06, GY + 1.0, headZ, hx + 0.06, GY + 1.12, headZ + dir * 0.05, SV.chrome);
+    box(x0 + 0.02, GY + 1.25, Math.min(headZ, headZ + dir * 0.1), x0 + 0.1, GY + 1.55, Math.max(headZ, headZ + dir * 0.1), SV.black);
+    const g = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 2.0), M.showerGlass); g.position.set(x0 + 0.3, GY + 1.0, screenZ); scene.add(g);
+    box(x0 + 0.02, GY + 1.95, screenZ - 0.01, x0 + 0.58, GY + 1.97, screenZ + 0.01, SV.chrome); solid0(x0, screenZ - 0.02, x0 + 0.58, screenZ + 0.02);
+    rbox(x1 - 0.35, GY + 1.5, (z0 + z1) / 2 + dir * 0.35, 0.05, 0.05, 0.4, 0.02, SV.chrome);
+  };
+  shower(31.1, 0.47, 32.2, 2.1, 0.49, 1.3, 1); shower(31.1, 3.45, 32.2, 4.95, 4.93, 4.05, -1);
+  rbox(31.65, GY + 0.45, 1.85, 0.7, 0.05, 0.36, 0.02, SV.saunaD); for (const x of [31.38, 31.92]) box(x - 0.02, GY, 1.7, x + 0.02, GY + 0.43, 2.0, SV.black);
+  // ---- corridor: hooks and bench
+  box(31.12, GY + 1.7, 2.3, 31.14, GY + 1.75, 3.25, SV.saunaD); for (let k = 0; k < 5; k++) cyl(31.17, GY + 1.66, 2.42 + k * 0.2, 0.012, 0.012, 0.08, SV.chrome, { rz: Math.PI / 2, seg: 8 });
+  rbox(31.33, GY + 0.45, 2.78, 0.42, 0.05, 0.95, 0.02, SV.saunaD); box(31.15, GY, 2.36, 31.5, GY + 0.43, 2.4, SV.black); box(31.15, GY, 3.16, 31.5, GY + 0.43, 3.2, SV.black); solid0(31.1, 2.3, 31.55, 3.25);
+  // ---- vanity: stone counter with two vessel basins, mirror wall, linear light
+  line(32.3, 4.93, 34.3, 4.95, 0, 2.4, SV.tile);
+  box(32.4, GY + 0.82, 4.47, 34.22, GY + 0.88, 4.93, SV.stone); box(32.42, GY + 0.55, 4.5, 34.2, GY + 0.82, 4.93, SV.saunaD); solid0(32.4, 4.45, 34.22, 4.95);
+  for (const x of [33.0, 33.72]) { lathe(x, GY + 0.88, 4.69, [[0, 0], [0.17, 0.01], [0.2, 0.06], [0.2, 0.13], [0.185, 0.13], [0.18, 0.07], [0, 0.03]], SV.ceramic); cyl(x, GY + 1.08, 4.89, 0.012, 0.012, 0.4, SV.chrome, { seg: 10 }); cyl(x, GY + 1.27, 4.79, 0.012, 0.012, 0.2, SV.chrome, { rx: Math.PI / 2, seg: 10 }); }
+  box(32.45, GY + 1.1, 4.925, 34.18, GY + 2.15, 4.93, SV.mirror, { cast: false }); box(32.45, GY + 2.18, 4.88, 34.18, GY + 2.2, 4.93, M.led, { cast: false });
+  // ---- SAUNA: spruce lining, two-tier benches along the west wall, heater with stones, glass door
+  for (const [a, b, c, d] of [[34.3, 0.47, 35.95, 0.5], [34.3, 3.21, 35.95, 3.24], [34.3, 0.47, 34.33, 3.24], [35.92, 0.47, 35.95, 2.48], [35.92, 3.18, 35.95, 3.24]]) line(a, b, c, d, 0, 2.3, SV.sauna);
+  box(34.3, GY + 2.3, 0.47, 35.95, GY + 2.33, 3.24, SV.sauna, { tile: 1.2 });
+  const slats = (x0, x1, z0, z1, y, n) => { const w = (x1 - x0) / n; for (let i = 0; i < n; i++) box(x0 + i * w + 0.008, GY + y, z0, x0 + (i + 1) * w - 0.008, GY + y + 0.035, z1, SV.sauna); };
+  slats(34.33, 34.93, 0.5, 3.21, 0.95, 6); box(34.36, GY, 0.55, 34.9, GY + 0.95, 3.15, SV.saunaD);                    // upper bench
+  slats(34.93, 35.4, 0.5, 3.21, 0.46, 5); box(34.96, GY, 0.55, 35.37, GY + 0.46, 3.15, SV.saunaD);                    // lower bench
+  for (let k = 0; k < 4; k++) box(34.33, GY + 1.25 + k * 0.14, 0.5, 34.36, GY + 1.34 + k * 0.14, 3.21, SV.sauna);       // backrest
+  box(34.36, GY + 0.92, 0.55, 34.9, GY + 0.94, 3.15, M.glow, { cast: false });                                          // warm LED under the bench
+  box(35.52, GY, 0.55, 35.9, GY + 0.78, 1.0, SV.steel); for (let k = 0; k < 26; k++) { const R = mulberry32(k + 5); sph(35.56 + R() * 0.3, GY + 0.8 + R() * 0.06, 0.6 + R() * 0.36, 0.06, 0.045, 0.06, SV.stones); }
+  for (const z of [0.5, 1.05]) box(35.47, GY + 0.1, z, 35.5, GY + 0.95, z + 0.02, SV.sauna); box(35.47, GY + 0.1, 0.5, 35.49, GY + 0.95, 1.07, SV.sauna);
+  lathe(35.2, GY + 0.495, 2.85, [[0, 0], [0.12, 0], [0.13, 0.2], [0.125, 0.2], [0.115, 0.01], [0, 0.01]], SV.saunaD); cyl(35.25, GY + 0.72, 2.85, 0.012, 0.012, 0.42, SV.saunaD, { rz: 0.9, seg: 8 });
+  box(35.93, GY + 1.5, 1.6, 35.95, GY + 1.7, 1.75, SV.saunaD);
+  solid0(34.3, 0.47, 35.4, 3.24); solid0(35.45, 0.5, 35.95, 1.1);
+  // ---- GYM: rubber floor, mirror wall, treadmill, bike, bench press with rack, dumbbells, TV, mats
+  box(36.14, GY + 0.25, 0.6, 36.16, GY + 2.3, 2.38, SV.mirror, { cast: false });
+  box(36.6, GY + 1.45, 0.47, 37.85, GY + 2.15, 0.52, SV.screen); box(36.62, GY + 1.47, 0.52, 37.83, GY + 2.13, 0.521, SV.black, { cast: false });
+  { // treadmill (runs east–west, faces the pool)
+    const x = 38.05, z = 1.15; rbox(x, GY + 0.12, z, 1.9, 0.18, 0.82, 0.05, SV.pad); box(x - 0.85, GY + 0.215, z - 0.25, x + 0.75, GY + 0.22, z + 0.25, SV.rubber);
+    for (const s of [-1, 1]) { box(x + 0.82, GY + 0.2, z + s * 0.36 - 0.025, x + 0.88, GY + 1.25, z + s * 0.36 + 0.025, SV.black); box(x + 0.45, GY + 1.0, z + s * 0.36 - 0.02, x + 0.88, GY + 1.04, z + s * 0.36 + 0.02, SV.black); }
+    rbox(x + 0.9, GY + 1.3, z, 0.14, 0.32, 0.78, 0.03, SV.black, { rz: 0.35 }); box(x + 0.84, GY + 1.2, z - 0.25, x + 0.85, GY + 1.4, z + 0.25, SV.screen, { cast: false });
+    solid0(x - 0.97, z - 0.45, x + 0.97, z + 0.45);
+  }
+  { // spin bike
+    const x = 38.6, z = 2.35; rbox(x + 0.28, GY + 0.33, z, 0.14, 0.5, 0.06, 0.06, SV.black); cyl(x + 0.32, GY + 0.36, z, 0.24, 0.24, 0.05, SV.steel, { rx: Math.PI / 2 });
+    box(x - 0.42, GY, z - 0.25, x + 0.48, GY + 0.05, z + 0.25, SV.black); box(x - 0.08, GY + 0.05, z - 0.03, x - 0.02, GY + 0.8, z + 0.03, SV.black);
+    rbox(x - 0.08, GY + 0.86, z, 0.28, 0.07, 0.16, 0.03, SV.pad); box(x + 0.32, GY + 0.6, z - 0.03, x + 0.37, GY + 1.05, z + 0.03, SV.black); box(x + 0.32, GY + 1.03, z - 0.25, x + 0.5, GY + 1.07, z + 0.25, SV.black);
+    solid0(x - 0.45, z - 0.3, x + 0.55, z + 0.3);
+  }
+  { // flat bench + squat rack + barbell with plates
+    const z = 3.3; rbox(38.4, GY + 0.43, z, 1.15, 0.08, 0.3, 0.03, SV.pad); for (const x of [37.95, 38.85]) box(x - 0.03, GY, z - 0.12, x + 0.03, GY + 0.4, z + 0.12, SV.black);
+    for (const x of [37.55, 39.15]) for (const s of [-1, 1]) box(x - 0.03, GY, z + s * 0.62 - 0.03, x + 0.03, GY + 2.15, z + s * 0.62 + 0.03, SV.black);
+    for (const s of [-1, 1]) box(37.52, GY + 2.12, z + s * 0.62 - 0.03, 39.18, GY + 2.16, z + s * 0.62 + 0.03, SV.black);
+    cyl(37.75, GY + 1.08, z, 0.014, 0.014, 2.1, SV.steel, { rx: Math.PI / 2, seg: 10 });
+    for (const s of [-1, 1]) for (const [o, r] of [[0.72, 0.225], [0.78, 0.225], [0.84, 0.16]]) cyl(37.75, GY + 1.08, z + s * o, r, r, 0.04, SV.plate, { rx: Math.PI / 2, seg: 28 });
+    solid0(37.45, z - 0.7, 39.2, z + 0.7);
+  }
+  { // dumbbell rack along the south wall
+    box(36.5, GY, 4.5, 38.2, GY + 0.06, 4.82, SV.black); for (const y of [0.35, 0.68]) box(36.5, GY + y, 4.52, 38.2, GY + y + 0.04, 4.8, SV.black);
+    for (const x of [36.52, 38.15]) box(x, GY, 4.5, x + 0.04, GY + 0.75, 4.82, SV.black);
+    for (let k = 0; k < 8; k++) for (const y of [0.39, 0.72]) { const x = 36.65 + k * 0.2, r = 0.045 + (k % 4) * 0.008; for (const s of [-1, 1]) cyl(x, GY + y + r, 4.66 + s * 0.08, r, r, 0.04, SV.plate, { rx: Math.PI / 2, seg: 14 }); cyl(x, GY + y + r, 4.66, 0.012, 0.012, 0.14, SV.steel, { rx: Math.PI / 2, seg: 8 }); }
+    solid0(36.5, 4.45, 38.2, 4.85);
+    for (const [x, c] of [[38.45, SV.mat], [38.6, SV.pad], [38.75, SV.mat]]) cyl(x, GY + 0.33, 4.72, 0.065, 0.065, 0.62, c, { seg: 16 });
+    box(38.95, GY, 4.4, 39.4, GY + 0.04, 4.8, SV.black); sph(39.05, GY + 0.16, 4.6, 0.12, 0.12, 0.12, SV.pad); sph(39.3, GY + 0.16, 4.6, 0.12, 0.12, 0.12, SV.mat);
+  }
+  // linear lights
+  for (const x of [37.0, 38.7]) box(x - 0.04, GY + HC - 0.02, 0.9, x + 0.04, GY + HC, 4.4, M.led, { cast: false });
+  box(32.4, GY + HC - 0.02, 2.72, 34.1, GY + HC, 2.78, M.led, { cast: false });
+  downlights([[31.65, 1.2], [32.78, 1.25], [33.76, 1.25], [31.65, 4.2], [33.3, 3.9], [35.2, 4.4], [35.2, 5.4]], GY + HC);
+  // ---- outdoor showers (two open stalls on the south side) + steps
+  for (const [x0, x1] of [[31.1, 32.0], [32.08, 33.0]]) {
+    const cx = (x0 + x1) / 2; box(x0, GY, 5.06, x1, GY + 2.3, 5.08, OUTS.tile, { tile: 1.2 });
+    box(x0 + 0.05, GY + 0.01, 5.12, x1 - 0.05, GY + 0.045, 5.88, N.woodOut, { tile: 1.0 });
+    cyl(cx, GY + 1.1, 5.12, 0.02, 0.02, 2.2, OUTS.chrome, { seg: 10 }); cyl(cx, GY + 2.2, 5.24, 0.012, 0.012, 0.25, OUTS.chrome, { rx: Math.PI / 2, seg: 8 }); cyl(cx, GY + 2.19, 5.36, 0.12, 0.12, 0.012, OUTS.chrome);
+    cyl(cx, GY + 1.05, 5.15, 0.03, 0.03, 0.06, OUTS.chrome, { rx: Math.PI / 2 });
+  }
+  for (const [z0, y] of [[5.15, 0.1], [5.5, 0.05]]) box(33.1, GY, z0, 34.45, GY + y, z0 + 0.35, N.travertine, { parent: site });
+  // ---- roof, BBQ counter, dining tables, refuse room
   box(30.6, GY + 3.0, 0.0, 39.9, GY + 3.2, 6.2, N.micro, { parent: site });
-  box(31.1, GY + 0.3, 5.9, 34.8, GY + 2.7, 5.91, N.woodOut, { parent: site, cast: false });
-  for (const x of [31.3, 32.4, 33.5]) box(x, GY, 5.9, x + 0.85, GY + 2.1, 5.92, N.dark, { parent: site });
-  const gw = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 2.3), M.glass); gw.rotation.y = Math.PI / 2; gw.position.set(39.611, GY + 1.3, 2.65); site.add(gw);
-  box(35.0, GY, 5.0, 39.6, GY + 0.9, 5.6, M.calacatta, { parent: site }); box(36.6, GY + 0.9, 5.08, 37.8, GY + 1.0, 5.52, N.dark, { parent: site }); solid0(35.0, 5.0, 39.6, 5.6);
+  box(36.13, GY, 5.0, 39.66, GY + 0.9, 5.6, M.calacatta, { parent: site }); box(37.2, GY + 0.9, 5.08, 38.5, GY + 1.0, 5.52, N.dark, { parent: site });
+  box(36.13, GY + 0.05, 5.58, 39.66, GY + 0.85, 5.6, N.woodOut, { parent: site }); solid0(36.13, 5.0, 39.66, 5.6);
   for (const z of [1.4, 3.5, 5.6]) { cyl(41.6, GY + 0.74, z, 0.45, 0.45, 0.04, N.white, { parent: site }); cyl(41.6, GY + 0.37, z, 0.05, 0.05, 0.74, N.dark, { seg: 8, parent: site }); for (let k = 0; k < 4; k++) { const a = k * 1.57 + 0.3; rbox(41.6 + Math.cos(a) * 0.7, GY + 0.42, z + Math.sin(a) * 0.7, 0.42, 0.06, 0.42, 0.02, N.dark, { parent: site }); } solid0(40.9, z - 0.75, 42.3, z + 0.75); }
   gbox(36.0, -4.0, 38.8, -2.4, 2.3, N.woodOut, { cap: true });            // refuse & recycling
 }
