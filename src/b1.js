@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 window.__started = true;
 const $ = id => document.getElementById(id);
@@ -354,8 +355,8 @@ function glazeZ(z0, z1, x, y0, y1, panes, frameMat = M.alu, glass = M.glass) {
 }
 /* ---------- hinged doors: open automatically when you come close ---------- */
 const doors = [];
-function addDoor({ hx, hz, dir, open, w, mat, h = 2.08, t = 0.045, center, dist = 1.5, handle = M.steel }) {
-  const pivot = new THREE.Group(); pivot.position.set(hx, 0, hz); scene.add(pivot);
+function addDoor({ hx, hz, y0 = 0, dir, open, w, mat, h = 2.08, t = 0.045, center, dist = 1.5, handle = M.steel }) {
+  const pivot = new THREE.Group(); pivot.position.set(hx, y0, hz); scene.add(pivot);
   const leaf = new THREE.Mesh(boxUV(w, h, t, 1.0), mat); leaf.position.set(w / 2, h / 2, 0); leaf.castShadow = leaf.receiveShadow = true; pivot.add(leaf);
   for (const sg of [-1, 1]) {
     const rose = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.012, 24), handle); rose.rotation.x = Math.PI / 2; rose.position.set(w - 0.07, 1.02, sg * (t / 2 + 0.006)); pivot.add(rose);
@@ -365,7 +366,7 @@ function addDoor({ hx, hz, dir, open, w, mat, h = 2.08, t = 0.045, center, dist 
   const th0 = Math.atan2(-dir[1], dir[0]), th1 = Math.atan2(-open[1], open[0]);
   let d = th1 - th0; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
   pivot.rotation.y = th0;
-  const D = { pivot, th0, d, k: 0, cx: center[0], cz: center[1], dist }; doors.push(D); return D;
+  const D = { pivot, th0, d, k: 0, cx: center[0], cz: center[1], dist, lvl: y0 < -1 ? 0 : 1 }; doors.push(D); return D;
 }
 function frame(x0, z0, x1, z1, top = 2.1, mat = M.wall) {   // door casing around an opening (rectangle = wall thickness)
   const e = 0.012;

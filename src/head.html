@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>דירה A103 – סיור וירטואלי תלת־ממדי</title>
-<meta name="claude:search" content="סיור וירטואלי תלת־ממדי בדירת חדר שינה וסלון עם מרפסת מקורה, מבואת קומה ומעלית. הולכים בדירה בגוף ראשון עם שני ג׳ויסטיקים בטלפון או מקלדת ועכבר, ועוברים למבט מלמעלה עם קירות חתוכים, שמות ומידות. עיצוב מודרני עם שיש, עץ כהה ותאורה לפי שעות היום. walkthrough / דמו דירה / סיור דירה">
+<meta name="claude:search" content="סיור וירטואלי תלת־ממדי בבניין מגורים ובדירת חדר שינה וסלון: מהרחוב דרך השער, החניה המקורה והלובי, במעלית לקומה 1 ועד המרפסת, עם בריכה וגן משחקים בחצר. הולכים בדירה בגוף ראשון עם שני ג׳ויסטיקים בטלפון או מקלדת ועכבר, ועוברים למבט מלמעלה עם קירות חתוכים, שמות ומידות. עיצוב מודרני עם שיש, עץ כהה ותאורה לפי שעות היום. walkthrough / דמו דירה / סיור דירה">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -39,7 +39,7 @@ button{font:inherit;color:inherit}
   <ul class="facts"><li>חדר שינה וסלון</li><li>49.28 מ״ר</li><li>מרפסת מקורה 12.81 מ״ר</li></ul>
   <p id="loadMsg">טוען את הדירה…</p>
   <button id="startBtn" disabled>רגע…</button>
-  <p class="how">מתחילים במעלית. ג׳ויסטיק שמאלי להליכה, ימני להסתכלות. בתפריט: מבט מלמעלה, מעבר בין חדרים ושעות היום.</p>
+  <p class="how">מתחילים ברחוב, בשער הכניסה לבניין. השביל מוביל ללובי A, משם עולים במעלית לקומה 1 ונכנסים לדירה. ג׳ויסטיק שמאלי להליכה, ימני להסתכלות.</p>
 </div></div>
 
 <style>
@@ -66,6 +66,12 @@ body:not(.top) #labels{display:none}
 .lbl{position:absolute;left:0;top:0;background:rgba(18,22,21,.86);border-radius:10px;padding:6px 11px;white-space:nowrap;text-align:center;line-height:1.2;box-shadow:0 2px 10px rgba(0,0,0,.25)}
 .lbl b{display:block;font-size:14px;font-weight:600}.lbl span{display:block;font-size:12px;color:var(--acc);direction:ltr}
 .lbl.acc{background:var(--acc);color:var(--accInk)}.lbl.acc span{color:var(--accInk)}
+#liftPanel[hidden]{display:none!important}
+#liftPanel{position:fixed;z-index:11;left:50%;bottom:calc(env(safe-area-inset-bottom) + 200px);transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:rgba(18,24,22,.9);border:1px solid var(--line);border-radius:999px;padding:8px 10px 8px 16px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#liftPanel span{font-size:14px;color:var(--mute)}
+#liftPanel button{width:52px;height:52px;border-radius:50%;border:2px solid rgba(255,255,255,.6);background:rgba(255,255,255,.06);font-size:20px;font-weight:700;cursor:pointer}
+#liftPanel button.on{border-color:var(--acc);color:var(--acc);box-shadow:0 0 12px rgba(95,200,166,.5)}
+#liftPanel.busy button{opacity:.55}
 #toast{position:fixed;z-index:14;top:calc(env(safe-area-inset-top) + 80px);left:50%;transform:translate(-50%,-6px);opacity:0;transition:.3s;background:rgba(18,24,22,.92);border:1px solid var(--line);border-radius:12px;padding:10px 16px;font-size:14px;max-width:86vw;text-align:center;pointer-events:none}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
@@ -75,7 +81,8 @@ body:not(.top) #labels{display:none}
   <div id="joyL" class="joy"><b>הליכה</b><i id="knobL"></i></div>
   <div id="joyR" class="joy"><b>הסתכלות</b><i id="knobR"></i></div>
   <div id="labels"></div>
-  <div id="hint">W A S D — הליכה · גרירה — הסתכלות · Shift — מהר · במבט מלמעלה: גרירה מסובבת, גלגלת מקרבת, לחיצה כפולה על הרצפה — הולכים משם</div>
+  <div id="liftPanel" hidden><span>מעלית</span><button data-floor="1">1</button><button data-floor="0">0</button></div>
+  <div id="hint">W A S D — הליכה · גרירה — הסתכלות · Shift — מהר · במעלית: בוחרים קומה בכפתורים · במבט מלמעלה: גרירה מסובבת, גלגלת מקרבת, לחיצה כפולה — הולכים משם</div>
 </div>
 <div id="toast"></div>
 
@@ -102,6 +109,7 @@ body:not(.top) #labels{display:none}
   <h2>דירה A103</h2>
   <p class="sub">חדר שינה וסלון · 49.28 מ״ר · מרפסת מקורה 12.81 מ״ר</p>
   <div class="seg"><button data-mode="top">מבט מלמעלה</button><button data-mode="walk">הליכה</button></div>
+  <div class="chips" style="margin-bottom:8px"><button class="chip" data-lv="0">קומת קרקע וחצר</button><button class="chip on" data-lv="1">קומה 1 · הדירה</button></div>
   <div class="chips">
     <button class="chip" data-top="flat">מבט על ישר</button>
     <button class="chip on" data-top="angle">מבט בזווית</button>
@@ -109,8 +117,10 @@ body:not(.top) #labels{display:none}
     <button class="chip on" id="lblBtn">שמות ומידות</button>
   </div>
   <p class="note">במבט מלמעלה: גרירה מסובבת, צביטה או גלגלת מקרבת. לחיצה כפולה על הרצפה מתחילה הליכה מאותה נקודה.</p>
-  <h3>מעבר לחדר</h3>
-  <div class="chips" id="roomList"></div>
+  <h3>קומת קרקע וחצר</h3>
+  <div class="chips" id="roomList0"></div>
+  <h3>קומה 1 · דירה A103</h3>
+  <div class="chips" id="roomList1"></div>
   <h3>תאורה לאורך היום (דצמבר)</h3>
   <div class="chips">
     <button class="chip" data-t="morning">בוקר<span class="tm">07:50</span></button>
@@ -126,7 +136,7 @@ body:not(.top) #labels{display:none}
   <input id="expo" type="range" min="0.4" max="2.2" step="0.05" value="1" aria-label="בהירות">
   <h3>איכות תצוגה</h3>
   <div class="chips"><button class="chip" data-q="high">גבוהה</button><button class="chip" data-q="med">בינונית</button><button class="chip" data-q="low">חסכונית</button><button class="chip" id="fsBtn">מסך מלא</button></div>
-  <p class="note">הדמיה להמחשה בלבד. מידות ומיקום הקירות, הדלתות והכלים לפי תוכנית A103; ריהוט, חומרים וגוונים לפי הדמיות היזם ולהמחשה. הכיוון מניח שראש התוכנית הוא צפון.</p>
+  <p class="note">הדמיה להמחשה בלבד. הדירה לפי תוכנית A103; הבניין, קומת הקרקע והחצר לפי תוכנית המגרש (קנ״מ 1:100) — מיקומים מקורבים. הקומות 2–4, בלוק C והשכונה מוצגים כנפחים. ריהוט, חומרים וגוונים להמחשה. כיוון הצפון לפי חץ הצפון בתוכנית.</p>
 </aside>
 
 <script>if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');setTimeout(function(){if(!window.__started){var e=document.getElementById('err');e.style.display='block';e.textContent='טעינת מנוע התלת־ממד נכשלה. בדקו חיבור לאינטרנט ורעננו את הדף.'}},15000)</script>
