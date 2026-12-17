@@ -179,9 +179,10 @@ into(diningSet, () => {
 solD(solids, [1.55, 3.1, 3.02, 5.0]);
 { const night = diningSet.clone(); night.position.set(-1.03, 0, -4.95); nightG.add(night); solN(solids, [0.5, -1.86, 1.98, -0.02]); }
 // two folding guest beds (80 × 190) in the dining niche, with a small tray table between them
-cot(1.55, 4.05, false, nightG, -1); cot(2.62, 4.05, false, nightG, -1);
-into(nightG, () => { cyl(2.085, 0.5, 3.35, 0.13, 0.13, 0.02, M.charcoal, { seg: 40 }); cyl(2.085, 0.25, 3.35, 0.01, 0.01, 0.5, M.black, { seg: 8 }); cyl(2.085, 0.01, 3.35, 0.1, 0.1, 0.02, M.black, { seg: 24 }); sph(2.06, 0.55, 3.35, 0.035, 0.035, 0.035, M.glow, { cast: false }); });
-solN(solids, [1.13, 3.08, 3.04, 5.02]);
+// same direction as the opened sofa: head to the east wall, feet toward the TV
+cot(2.55, 3.52, true, nightG, 1); cot(2.55, 4.58, true, nightG, 1);
+into(nightG, () => { cyl(3.38, 0.5, 4.05, 0.12, 0.12, 0.02, M.charcoal, { seg: 40 }); cyl(3.38, 0.25, 4.05, 0.01, 0.01, 0.5, M.black, { seg: 8 }); cyl(3.38, 0.01, 4.05, 0.09, 0.09, 0.02, M.black, { seg: 24 }); sph(3.36, 0.55, 4.05, 0.035, 0.035, 0.035, M.glow, { cast: false }); });
+solN(solids, [1.58, 3.1, 3.6, 5.0]);
 
 /* ================= KITCHEN (plan: run along the south wall, fridge + washer column at the end of the hallway) ================= */
 {
@@ -216,36 +217,37 @@ solN(solids, [1.13, 3.08, 3.04, 5.02]);
 /* ================= BEDROOM ================= */
 box(4.1, 0, 0.55, 6.15, 0.012, 3.1, M.rugBed, { cast: false });
 {
-  const bx0 = 4.45, bx1 = 6.44, bz0 = 0.9, bz1 = 2.7;
+  const bx0 = 4.45, bx1 = 6.44, bz0 = 1.1, bz1 = 2.9;
   rbox((bx0 + bx1) / 2, 0.17, (bz0 + bz1) / 2, bx1 - bx0, 0.3, bz1 - bz0, 0.06, M.bedFrame);
   rbox((bx0 + bx1) / 2 + 0.02, 0.42, (bz0 + bz1) / 2, bx1 - bx0 - 0.08, 0.22, bz1 - bz0 - 0.08, 0.06, M.bedding);
   rbox(bx0 + 0.75, 0.55, (bz0 + bz1) / 2, 1.4, 0.07, bz1 - bz0 - 0.02, 0.035, M.bedding, { cast: false });
   rbox(bx0 + 0.28, 0.6, (bz0 + bz1) / 2 + 0.1, 0.5, 0.04, 1.05, 0.02, M.throwBed, { cast: false, ry: 0.15 });
   rbox(6.53, 0.62, (bz0 + bz1) / 2, 0.16, 1.15, 2.0, 0.07, M.bedFrame);
-  for (const z of [1.37, 2.23]) { rbox(6.27, 0.68, z, 0.22, 0.16, 0.66, 0.08, M.bedding, { rz: 0.25, cast: false }); rbox(6.08, 0.66, z, 0.2, 0.14, 0.6, 0.07, M.bedding, { rz: 0.3, cast: false }); }
-  rbox(5.92, 0.66, 1.8, 0.16, 0.2, 0.5, 0.07, M.throwBed, { rz: 0.3, cast: false });
-  rbox(6.47, 0.27, 0.64, 0.42, 0.44, 0.42, 0.02, M.woodDark); box(6.26, 0.49, 0.43, 6.68, 0.5, 0.85, M.black);
-  books(6.45, 0.5, 0.64, 0.4); sph(6.55, 0.55, 0.74, 0.04, 0.05, 0.04, M.brass);
-  // south: floating nightstand (the trundle slides out beneath it)
-  rbox(6.5, 0.5, 2.96, 0.38, 0.12, 0.4, 0.02, M.woodDark); box(6.31, 0.56, 2.76, 6.69, 0.565, 3.16, M.black); books(6.48, 0.565, 2.96, 0.4);
-  // TRUNDLE (90 × 190) hidden under the bed — the 3rd bed of the room
-  box(4.62, 0.05, 2.7, 6.3, 0.27, 2.712, M.bedFrame, { cast: false });
+  for (const z of [1.57, 2.43]) { rbox(6.27, 0.68, z, 0.22, 0.16, 0.66, 0.08, M.bedding, { rz: 0.25, cast: false }); rbox(6.08, 0.66, z, 0.2, 0.14, 0.6, 0.07, M.bedding, { rz: 0.3, cast: false }); }
+  rbox(5.92, 0.66, 2.0, 0.16, 0.2, 0.5, 0.07, M.throwBed, { rz: 0.3, cast: false });
+  // south nightstand (bed moved 20 cm south: the trundle comes out on the window side, clear of the wardrobe)
+  rbox(6.47, 0.27, 3.16, 0.42, 0.44, 0.42, 0.02, M.woodDark); box(6.26, 0.49, 2.95, 6.68, 0.5, 3.37, M.black);
+  books(6.45, 0.5, 3.16, 0.4); sph(6.55, 0.55, 3.26, 0.04, 0.05, 0.04, M.brass);
+  // north: floating nightstand (the trundle slides out beneath it)
+  rbox(6.5, 0.5, 0.86, 0.38, 0.12, 0.4, 0.02, M.woodDark); box(6.31, 0.56, 0.66, 6.69, 0.565, 1.06, M.black); books(6.48, 0.565, 0.86, 0.4);
+  // TRUNDLE (80 × 190) hidden under the bed — the 3rd bed of the room
+  box(4.62, 0.05, 1.088, 6.3, 0.27, 1.1, M.bedFrame, { cast: false });
   into(nightG, () => {
-    box(4.5, 0.04, 2.74, 6.42, 0.2, 3.62, M.bedFrame); for (const x of [4.56, 6.36]) for (const z of [2.8, 3.56]) cyl(x, 0.025, z, 0.025, 0.025, 0.05, M.black, { seg: 10 });
-    rbox(5.46, 0.25, 3.18, 1.88, 0.1, 0.84, 0.04, F.sheetBed); rbox(5.25, 0.31, 3.18, 1.35, 0.04, 0.86, 0.02, F.duvetBed, { cast: false }); rbox(4.75, 0.335, 3.18, 0.4, 0.02, 0.88, 0.01, M.throwBed, { cast: false }); rbox(6.15, 0.33, 3.18, 0.32, 0.1, 0.55, 0.05, F.sheetBed, { cast: false });
+    box(4.5, 0.04, 0.2, 6.42, 0.2, 1.06, M.bedFrame); for (const x of [4.56, 6.36]) for (const z of [0.26, 1.0]) cyl(x, 0.025, z, 0.025, 0.025, 0.05, M.black, { seg: 10 });
+    rbox(5.46, 0.25, 0.63, 1.88, 0.1, 0.8, 0.04, F.sheetBed); rbox(5.25, 0.31, 0.63, 1.35, 0.04, 0.82, 0.02, F.duvetBed, { cast: false }); rbox(4.75, 0.335, 0.63, 0.4, 0.02, 0.84, 0.01, M.throwBed, { cast: false }); rbox(6.15, 0.33, 0.63, 0.32, 0.1, 0.55, 0.05, F.sheetBed, { cast: false });
   });
-  solN(solids, [4.45, 2.7, 6.45, 3.64]);
+  solN(solids, [4.45, 0.18, 6.45, 1.1]);
   // ring wall light with glass disc (render) above the north nightstand; slim pendant above the south one
-  torus(6.69, 1.6, 0.55, 0.3, 0.012, M.brass, { ry: Math.PI / 2 }); torus(6.685, 1.6, 0.55, 0.3, 0.006, M.glow, { ry: Math.PI / 2, cast: false });
-  cyl(6.69, 1.62, 0.75, 0.2, 0.2, 0.006, reg(new THREE.MeshPhysicalMaterial({ color: 0xe8d8c0, roughness: 0.15, transparent: true, opacity: 0.45 }), { room: 'bed' }), { rz: Math.PI / 2, seg: 48 });
-  cyl(6.45, 2.1, 2.96, 0.0015, 0.0015, 1.4, M.black, { seg: 4, cast: false }); cyl(6.45, 1.32, 2.96, 0.018, 0.018, 0.22, M.black, { seg: 16 }); torus(6.45, 1.12, 2.96, 0.07, 0.006, M.glow, { cast: false });
+  torus(6.69, 1.6, 0.8, 0.3, 0.012, M.brass, { ry: Math.PI / 2 }); torus(6.685, 1.6, 0.8, 0.3, 0.006, M.glow, { ry: Math.PI / 2, cast: false });
+  cyl(6.69, 1.62, 1.0, 0.2, 0.2, 0.006, reg(new THREE.MeshPhysicalMaterial({ color: 0xe8d8c0, roughness: 0.15, transparent: true, opacity: 0.45 }), { room: 'bed' }), { rz: Math.PI / 2, seg: 48 });
+  cyl(6.45, 2.1, 3.16, 0.0015, 0.0015, 1.4, M.black, { seg: 4, cast: false }); cyl(6.45, 1.32, 3.16, 0.018, 0.018, 0.22, M.black, { seg: 16 }); torus(6.45, 1.12, 3.16, 0.07, 0.006, M.glow, { cast: false });
   // TV on the partition wall facing the bed
-  rbox(3.8, 1.3, 1.8, 0.035, 0.72, 1.25, 0.008, M.tv);
+  rbox(3.8, 1.3, 2.0, 0.035, 0.72, 1.25, 0.008, M.tv);
   // wardrobe (plan: 60 cm deep along the south wall)
   box(4.82, 0, 3.8, 6.72, 2.62, 4.4, M.wardrobe);
   for (let i = 0; i < 4; i++) { const x0 = 4.82 + i * 0.475; box(x0 + 0.003, 0.03, 3.79, x0 + 0.472, 2.6, 3.8, M.wardrobe, { cast: false }); box(x0 + (i % 2 ? 0.03 : 0.43), 0.9, 3.775, x0 + (i % 2 ? 0.045 : 0.445), 1.5, 3.79, M.black); }
   box(4.82, 2.62, 3.8, 6.72, H, 4.4, M.ceilingBed, { cast: false });
-  solid(bx0, bz0, 6.72, bz1); solid(6.25, 0.42, 6.72, 0.86); solid(6.25, 2.74, 6.72, 3.18); solid(4.82, 3.8, 6.72, 4.4);
+  solid(bx0, bz0, 6.72, bz1); solid(6.25, 0.64, 6.72, 1.08); solid(6.25, 2.93, 6.72, 3.39); solid(4.82, 3.8, 6.72, 4.4);
 }
 drapes(3.82, 6.67, 0.13, 2.6);
 
