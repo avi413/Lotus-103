@@ -321,7 +321,7 @@ const slabMats = [N.soffit2, N.micro], slabMats0 = [N.soffit, N.micro];
 // slabs: first floor (= parking ceiling), floors 2–4, roof
 for (const y of [...LV, ROOF]) {
   const mats = y === 0 ? slabMats0 : slabMats;
-  slab(WEST, y, mats); slab(EAST, y, mats); slab(CENTRE, y, mats, { holes: [LIGHTWELL] });
+  slab(WEST, y, mats); slab(EAST, y, mats); slab(y === FL || y === 3 * FL ? mirrorPoly(CENTRE) : CENTRE, y, mats, { holes: [LIGHTWELL] });   // balconies alternate A / B by floor
   if (y === 0) for (const c of [0, 1]) {                 // core slab with the lift shaft open at ground level
     const sx = c ? mx(-0.9) : -2.0, ex = c ? mx(-2.0) : -0.9;
     slab(c ? CORE_B : CORE_A, y, mats, { r: 0.05, holes: [rect(sx, 5.0, ex, 6.6)] });
@@ -340,7 +340,8 @@ for (const y of [...LV, ROOF]) {
   const CR = [[-0.25, 0, -0.25, -1.85], [-0.25, -1.85, 6.2, -1.85], [6.2, -1.85, 14.19, -1.0], [14.19, -1.0, 14.19, 0], [-0.25, 15.3, -0.25, 17.0], [-0.25, 17.0, 14.19, 17.0], [14.19, 17.0, 14.19, 15.3]];
   for (const y of [...LV, ROOF]) {
     for (const r of [...WR, ...ER]) railRun(r[0], r[1], r[2], r[3], y);
-    CR.forEach((r, i) => { if (y === 0 && i < 2) return; railRun(r[0], r[1], r[2], r[3], y); });
+    const flip = y === FL || y === 3 * FL;
+    (flip ? CR.map(([a, b, c, d]) => [mx(a), b, mx(c), d]) : CR).forEach((r, i) => { if (!flip && y < 3 * FL && i < 2) return; railRun(r[0], r[1], r[2], r[3], y); });
     if (y < ROOF) { box(6.72, y, -1.85, 7.22, y + 2.78, 0, N.white); box(6.72, y, 15.3, 7.22, y + 2.78, 17.0, N.white); }
   }
   solid(6.72, -1.9, 7.22, -0.15);

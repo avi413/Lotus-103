@@ -37,11 +37,12 @@ floor(3.65, 4.5, 4.92, 6.5, M.floorMarble, 2.4); floor(3.65, 4.79, 3.77, 6.5, M.
 floor(0.03, 6.5, 1.0, 6.75, M.floorMarble, 2.4);
 floor(3.77, 0, 6.72, 4.4, M.oakFloor, 1.8); floor(3.8, 4.4, 4.62, 4.5, M.oakFloor, 1.8);
 floor(5.02, 4.5, 6.72, 6.5, M.onyxBath, 2.4); floor(4.92, 4.64, 5.02, 5.46, M.onyxBath, 2.4);
-floor(-0.25, -1.85, 6.72, 0, M.deck, 1.6);
+const grab = fn => { const pre = new Set(scene.children); fn(); return scene.children.filter(o => !pre.has(o)); };
+const VER_DECK = grab(() => floor(-0.25, -1.85, 6.72, 0, M.deck, 1.6));
 ceil(0, 0, 3.65, 6.5, M.ceiling); ceil(3.65, 4.5, 5.02, 6.5, M.ceiling);
 ceil(3.77, 0, 6.72, 4.4, M.ceilingBed);
 ceil(5.02, 4.5, 6.72, 6.5, M.ceilingBath, 2.45);
-ceil(-0.25, -1.85, 6.72, -0.15, M.wallOut);
+const VER_CEIL = grab(() => ceil(-0.25, -1.85, 6.72, -0.15, M.wallOut));
 
 // ---- living-room tray ceiling with LED cove
 {
@@ -64,6 +65,7 @@ downlights([[5.5, 5.0], [5.5, 6.0], [6.3, 6.1]], 2.45);
 downlights([[1.0, -0.9], [2.6, -0.9], [4.2, -0.9], [5.8, -0.9]]);
 
 // ---- covered veranda: frameless glass balustrade
+const VER_RAIL = [];
 {
   const rail = (x0, z0, x1, z1) => {
     const len = Math.hypot(x1 - x0, z1 - z0), g = new THREE.Mesh(new THREE.PlaneGeometry(len, 1.0), M.glass);
@@ -72,7 +74,7 @@ downlights([[1.0, -0.9], [2.6, -0.9], [4.2, -0.9], [5.8, -0.9]]);
     box(Math.min(x0, x1) - 0.03, 0, Math.min(z0, z1) - 0.03, Math.max(x0, x1) + 0.03, 0.06, Math.max(z0, z1) + 0.03, M.outFrame, { cast: false });
     solid(Math.min(x0, x1) - 0.04, Math.min(z0, z1) - 0.04, Math.max(x0, x1) + 0.04, Math.max(z0, z1) + 0.04);
   };
-  rail(-0.25, -1.85, 6.72, -1.85); rail(-0.25, -1.85, -0.25, -0.15);
+  VER_RAIL.push(...grab(() => { rail(-0.25, -1.85, 6.72, -1.85); rail(-0.25, -1.85, -0.25, -0.15); }));
 }
 
 // ---- doors (all hinged exactly as drawn on the plan)

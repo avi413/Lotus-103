@@ -191,6 +191,7 @@ const inCabRect = (x, z) => x > -2.0 && x < -0.9 && z > 5.0 && z < 6.64;
 function dynSolids(lvl) {
   const out = []; if (lvl < 0) return out;
   if (landings[lvl].k < 0.6) out.push([-1.85, 6.6, -1.05, lvl === 0 ? 6.84 : 6.7]);
+  if (lvl === 2) for (let x = -0.25; x < 6.72; x += 0.5) out.push([x, -2.2, x + 0.5, -1.04 - 0.85 * (x + 0.25) / 7.99]);   // A203: shallower veranda edge
   if (lvl === 0) for (const g of glassDoors) if (g.k < 0.6) out.push([g.x - 0.08, 7.2, g.x + 0.08, 8.3]);
   return out;
 }

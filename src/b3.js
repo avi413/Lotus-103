@@ -306,14 +306,27 @@ drapes(3.82, 6.67, 0.13, 2.6);
 /* ================= FLOORS 2 AND 3: A203 and A303 directly above A103 — same plan, same interior and lobby ================= */
 const upLandings = {};
 {
-  const skip = new Set([cab, dayG, nightG, liftDoor.L, liftDoor.R, ...plates1, ...doors.map(d => d.pivot)]);
+  // The slab edge alternates by floor (plan): floors 1 and 3 reach z −1.85 on the A side, floors 2 and 4 on the B side —
+  // so A203's veranda is shallower (edge from −1.00 at the west to −1.74 at the party wall) and A103/A303 are only partly roofed.
+  const zEdge = x => -1.0 - 0.85 * (x + 0.25) / 7.99;
+  const trap = (y, mat, zIn, down, tile) => {
+    const pts = [[-0.25, zIn], [6.72, zIn], [6.72, zEdge(6.72)], [-0.25, zEdge(-0.25)]], sh = new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, down ? z : -z)));
+    const g = new THREE.ShapeGeometry(sh); g.rotateX(down ? Math.PI / 2 : -Math.PI / 2);
+    const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / tile, uv.getY(i) / tile);
+    const m = new THREE.Mesh(g, mat); m.position.y = y; m.receiveShadow = true; scene.add(m); return m;
+  };
+  for (const o of VER_CEIL) scene.remove(o);
+  trap(H - 0.001, M.wallOut, -0.15, true, 1);                                    // A103 veranda: roofed only under floor 2's slab
+  const skip = new Set([cab, dayG, nightG, liftDoor.L, liftDoor.R, ...plates1, ...doors.map(d => d.pivot), ...VER_DECK, ...VER_CEIL, ...VER_RAIL]);
   const src = scene.children.filter(o => !__pre1.has(o) && !skip.has(o) && !o.isLight);
   const d1 = doors.filter(d => d.lvl === 1), dayKids = [...dayG.children], nightKids = [...nightG.children];
   for (const f of [2, 3]) {
     const dy = (f - 1) * 3.2, up = o => { const c = o.clone(); c.position.y += dy; return c; };
     for (const o of src) scene.add(up(o));
+    if (f === 2) { trap(dy + 0.002, M.deck, 0, false, 1.6); for (const o of VER_CEIL) scene.add(up(o)); }      // shallow deck, full roof; rails come with the slab edge
+    else { for (const o of [...VER_DECK, ...VER_RAIL]) scene.add(up(o)); trap(dy + H - 0.001, M.wallOut, -0.15, true, 1); }
     for (const o of dayKids) dayG.add(up(o));
-    for (const o of nightKids) nightG.add(up(o));
+    for (const o of nightKids) if (!(f === 2 && o.position.z < -3)) nightG.add(up(o));   // A203: the shallow veranda has no room for the dining set at night
     for (const d of d1) { const p = up(d.pivot); scene.add(p); doors.push({ ...d, pivot: p, k: 0, lvl: f }); }
     upLandings[f] = { L: up(liftDoor.L), R: up(liftDoor.R), k: 0 }; scene.add(upLandings[f].L, upLandings[f].R);
     textPlate('A' + f + '03', 0.26, 0.1, 0.52, dy + 2.3, 6.752, 0); textPlate('A' + f + '04', 0.26, 0.1, 0.5, dy + 2.3, 8.178, Math.PI);
