@@ -39,7 +39,7 @@ button{font:inherit;color:inherit}
   <ul class="facts"><li>חדר שינה וסלון</li><li>49.28 מ״ר</li><li>מרפסת מקורה 12.81 מ״ר</li></ul>
   <p id="loadMsg">טוען את הדירה…</p>
   <button id="startBtn" disabled>רגע…</button>
-  <p class="how">מתחילים ברחוב, בשער הכניסה לבניין. השביל מוביל ללובי A, משם עולים במעלית לקומה 1 ונכנסים לדירה. ליד הבריכה יש רמפה שיורדת לחניון התת־קרקעי. ג׳ויסטיק שמאלי להליכה, ימני להסתכלות.</p>
+  <p class="how">מתחילים ברחוב, בשער הכניסה לבניין. השביל מוביל ללובי A, משם עולים במעלית לקומה 1 ונכנסים לדירה. ליד הבריכה יש רמפה שיורדת לחניון התת־קרקעי. בטלפון: ג׳ויסטיק שמאלי להליכה, ימני להסתכלות. במחשב: חצים או W A S D להליכה, והעכבר להסתכלות כמו במשחקים.</p>
 </div></div>
 
 <style>
@@ -58,7 +58,13 @@ body.run .hud::before{content:'';position:fixed;left:0;right:0;top:0;height:calc
 .joy b{position:absolute;top:-28px;left:0;right:0;text-align:center;font-size:14px;font-weight:600;text-shadow:0 1px 8px rgba(0,0,0,.6)}
 #joyL{left:calc(env(safe-area-inset-left) + 26px)}#joyR{right:calc(env(safe-area-inset-right) + 26px)}
 body.top .joy{display:none}
-body:not(.touch) .joy{opacity:.75}
+body:not(.touch) .joy{display:none}
+#xhair{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 0 0 1px rgba(0,0,0,.35);z-index:9;pointer-events:none;display:none}
+body.locked #xhair{display:block}
+#lockTip{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;pointer-events:none;background:rgba(10,16,15,.72);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:14px 20px;text-align:center;font-size:15px;line-height:1.6;color:#eef3f1;display:none;backdrop-filter:blur(6px)}
+#lockTip b{color:var(--acc)}
+body.run:not(.touch):not(.top):not(.locked):not(.nolock) #lockTip{display:block}
+body.locked #hint{opacity:.5}
 #hint{position:fixed;z-index:9;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 10px);text-align:center;font-size:12px;color:rgba(255,255,255,.6);pointer-events:none}
 body.touch #hint{display:none}
 #labels{position:fixed;inset:0;z-index:8;pointer-events:none}
@@ -92,7 +98,8 @@ body.top #topCtl{display:grid}
     <button data-tc="pan" aria-label="מצב הזזה">✥</button><button data-tc="reset" aria-label="איפוס">◎</button>
   </div>
   <div id="liftPanel" hidden><span>מעלית</span><button data-floor="1">1</button><button data-floor="0">0</button></div>
-  <div id="hint">W A S D — הליכה · גרירה — הסתכלות · Shift — מהר · במעלית: בוחרים קומה בכפתורים · במבט מלמעלה: גרירה מסובבת, גלגלת מקרבת, לחיצה כפולה — הולכים משם</div>
+  <div id="xhair"></div><div id="lockTip"><b>לחצו על המסך</b> כדי לשלוט במבט עם העכבר<br>↑ ↓ / W S — קדימה ואחורה · ← → — סיבוב · A D — צעד הצידה · Shift — ריצה<br><span style="opacity:.7">Esc — שחרור העכבר</span></div>
+  <div id="hint">↑ ↓ / W S — הליכה · ← → — סיבוב · A D — הצידה · עכבר — הסתכלות · Shift — ריצה · Esc — שחרור העכבר · במעלית: בוחרים קומה בכפתורים · במבט מלמעלה: גרירה מסובבת, גלגלת מקרבת, לחיצה כפולה — הולכים משם</div>
 </div>
 <div id="toast"></div>
 
@@ -1994,6 +2001,7 @@ function frameTop() {
 }
 function setMode(m) {
   const was = mode; mode = m;
+  if (m === 'top' && document.pointerLockElement) document.exitPointerLock();
   document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
   document.body.classList.toggle('top', m === 'top');
   if (m === 'top' && was !== 'top') { topLvl = player.lvl; frameTop(); markLvl(); }
@@ -2021,7 +2029,20 @@ function markLvl() { document.querySelectorAll('[data-lv]').forEach(b => b.class
 /* ---------- input ---------- */
 const keys = {};
 let started = false;
-addEventListener('keydown', e => { keys[e.code] = true; if (started && /^(Arrow|Space)/.test(e.code)) e.preventDefault(); });
+if (isTouch) document.body.classList.add('touch');
+addEventListener('keydown', e => {
+  keys[e.code] = true;
+  if (started && /^(Arrow|Space|Key[WASDQE])/.test(e.code)) { const a = document.activeElement; if (a && a !== document.body && /INPUT|BUTTON|SELECT/.test(a.tagName)) a.blur(); if (/^(Arrow|Space)/.test(e.code)) e.preventDefault(); }
+});
+/* desktop: game-style mouse look (pointer lock); falls back to click-and-drag where the browser refuses */
+const locked = () => document.pointerLockElement === canvas;
+function tryLock() {
+  if (isTouch || mode !== 'walk' || !started || locked()) return;
+  try { const r = canvas.requestPointerLock({ unadjustedMovement: true }); if (r && r.catch) r.catch(() => { try { const r2 = canvas.requestPointerLock(); if (r2 && r2.catch) r2.catch(() => noLock()); } catch (_) { noLock(); } }); } catch (_) { noLock(); }
+}
+function noLock() { if (locked() || document.body.classList.contains('nolock')) return; document.body.classList.add('nolock'); toast('גרירה עם העכבר — הסתכלות · חצים — הליכה וסיבוב'); }
+document.addEventListener('pointerlockchange', () => { document.body.classList.toggle('locked', locked()); if (locked()) document.body.classList.remove('nolock'); });
+document.addEventListener('mousemove', e => { if (!locked() || mode !== 'walk') return; const s = 0.0022; player.yaw -= e.movementX * s; player.pitch = Math.max(-1.2, Math.min(1.2, player.pitch - e.movementY * s)); });
 addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 function stick(baseId, knobId) {
@@ -2038,6 +2059,7 @@ const ptrs = new Map(); let pinch0 = 0, r0 = 0, lastTap = 0, lastMid = null, pan
 function panBy(dx, dy) { const c = Math.cos(orbit.theta), s = Math.sin(orbit.theta), k = orbit.r * 0.0017; orbitGoal.tx = Math.max(-45, Math.min(80, orbitGoal.tx + (-dx * c - dy * s) * k)); orbitGoal.tz = Math.max(-35, Math.min(80, orbitGoal.tz + (dx * s - dy * c) * k)); }
 canvas.addEventListener('pointerdown', e => {
   if (!started) return; closePanel();
+  if (e.pointerType === 'mouse' && mode === 'walk' && !isTouch) { if (locked()) return; tryLock(); }
   ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now() });
   try { canvas.setPointerCapture(e.pointerId); } catch (_) { }
   lastMid = null;
@@ -2047,7 +2069,7 @@ canvas.addEventListener('pointermove', e => {
   const p = ptrs.get(e.pointerId); if (!p) return;
   const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
   if (mode === 'walk') {
-    if (ptrs.size !== 1) return;
+    if (ptrs.size !== 1 || locked()) return;
     const s = e.pointerType === 'mouse' ? 0.0032 : 0.005;
     player.yaw -= dx * s; player.pitch = Math.max(-1.2, Math.min(1.2, player.pitch - dy * s));
   } else {
@@ -2085,7 +2107,8 @@ const smooth = t => t * t * (3 - 2 * t);
 function update(dt, now) {
   const inCab = player.lvl === LIFT.lvl && inCabRect(player.x, player.z);
   if (mode === 'walk') {
-    let mx = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
+    let mx = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
+    const turn = (keys.ArrowLeft ? 1 : 0) - (keys.ArrowRight ? 1 : 0); if (turn) player.yaw += turn * dt * 1.9;
     let my = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
     let speed = keys.ShiftLeft || keys.ShiftRight ? 3.2 : 1.5;
     const jm = Math.hypot(moveStick.x, moveStick.y);
@@ -2294,9 +2317,9 @@ for (const J of JUMPS) {
   $(J.lvl === 1 ? 'roomList1' : 'roomList0').appendChild(b);
 }
 $('startBtn').onclick = () => {
-  $('intro').classList.add('gone'); started = true; document.body.classList.add('run');
+  $('intro').classList.add('gone'); started = true; document.body.classList.add('run'); tryLock();
   LIFT.hold = performance.now() + 800;
-  toast(isTouch ? 'ג׳ויסטיק שמאל — הליכה · ימין — הסתכלות. השביל מוביל ללובי A' : 'W A S D — הליכה · גרירה — הסתכלות · Shift — מהר. השביל מוביל ללובי A');
+  toast(isTouch ? 'ג׳ויסטיק שמאל — הליכה · ימין — הסתכלות. השביל מוביל ללובי A' : 'חצים — הליכה וסיבוב · לחיצה על המסך — מבט עם העכבר. השביל מוביל ללובי A');
   perf.t0 = performance.now() + 2500; perf.n = 0;
 };
 const perf = { t0: Infinity, n: 0, sum: 0, done: false };

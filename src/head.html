@@ -39,7 +39,7 @@ button{font:inherit;color:inherit}
   <ul class="facts"><li>חדר שינה וסלון</li><li>49.28 מ״ר</li><li>מרפסת מקורה 12.81 מ״ר</li></ul>
   <p id="loadMsg">טוען את הדירה…</p>
   <button id="startBtn" disabled>רגע…</button>
-  <p class="how">מתחילים ברחוב, בשער הכניסה לבניין. השביל מוביל ללובי A, משם עולים במעלית לקומה 1 ונכנסים לדירה. ליד הבריכה יש רמפה שיורדת לחניון התת־קרקעי. ג׳ויסטיק שמאלי להליכה, ימני להסתכלות.</p>
+  <p class="how">מתחילים ברחוב, בשער הכניסה לבניין. השביל מוביל ללובי A, משם עולים במעלית לקומה 1 ונכנסים לדירה. ליד הבריכה יש רמפה שיורדת לחניון התת־קרקעי. בטלפון: ג׳ויסטיק שמאלי להליכה, ימני להסתכלות. במחשב: חצים או W A S D להליכה, והעכבר להסתכלות כמו במשחקים.</p>
 </div></div>
 
 <style>
@@ -58,7 +58,13 @@ body.run .hud::before{content:'';position:fixed;left:0;right:0;top:0;height:calc
 .joy b{position:absolute;top:-28px;left:0;right:0;text-align:center;font-size:14px;font-weight:600;text-shadow:0 1px 8px rgba(0,0,0,.6)}
 #joyL{left:calc(env(safe-area-inset-left) + 26px)}#joyR{right:calc(env(safe-area-inset-right) + 26px)}
 body.top .joy{display:none}
-body:not(.touch) .joy{opacity:.75}
+body:not(.touch) .joy{display:none}
+#xhair{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 0 0 1px rgba(0,0,0,.35);z-index:9;pointer-events:none;display:none}
+body.locked #xhair{display:block}
+#lockTip{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;pointer-events:none;background:rgba(10,16,15,.72);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:14px 20px;text-align:center;font-size:15px;line-height:1.6;color:#eef3f1;display:none;backdrop-filter:blur(6px)}
+#lockTip b{color:var(--acc)}
+body.run:not(.touch):not(.top):not(.locked):not(.nolock) #lockTip{display:block}
+body.locked #hint{opacity:.5}
 #hint{position:fixed;z-index:9;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 10px);text-align:center;font-size:12px;color:rgba(255,255,255,.6);pointer-events:none}
 body.touch #hint{display:none}
 #labels{position:fixed;inset:0;z-index:8;pointer-events:none}
@@ -92,7 +98,8 @@ body.top #topCtl{display:grid}
     <button data-tc="pan" aria-label="מצב הזזה">✥</button><button data-tc="reset" aria-label="איפוס">◎</button>
   </div>
   <div id="liftPanel" hidden><span>מעלית</span><button data-floor="1">1</button><button data-floor="0">0</button></div>
-  <div id="hint">W A S D — הליכה · גרירה — הסתכלות · Shift — מהר · במעלית: בוחרים קומה בכפתורים · במבט מלמעלה: גרירה מסובבת, גלגלת מקרבת, לחיצה כפולה — הולכים משם</div>
+  <div id="xhair"></div><div id="lockTip"><b>לחצו על המסך</b> כדי לשלוט במבט עם העכבר<br>↑ ↓ / W S — קדימה ואחורה · ← → — סיבוב · A D — צעד הצידה · Shift — ריצה<br><span style="opacity:.7">Esc — שחרור העכבר</span></div>
+  <div id="hint">↑ ↓ / W S — הליכה · ← → — סיבוב · A D — הצידה · עכבר — הסתכלות · Shift — ריצה · Esc — שחרור העכבר · במעלית: בוחרים קומה בכפתורים · במבט מלמעלה: גרירה מסובבת, גלגלת מקרבת, לחיצה כפולה — הולכים משם</div>
 </div>
 <div id="toast"></div>
 
