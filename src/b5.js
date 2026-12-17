@@ -210,9 +210,7 @@ for (const [a, b] of [GATE_S1, GATE_S2]) box(b + 0.15, GY + 0.02, PS + 0.26, b +
 {
   const x0 = GATE_PED[0] - 0.3, x1 = GATE_PED[1], z = PN;
   box(x1, GY, z - 0.25, x1 + 0.38, GY + 3.05, z + 0.25, N.portal);
-  const canopy = new THREE.Shape(); canopy.moveTo(0, 0); canopy.lineTo(0, 0.14); canopy.quadraticCurveTo(-1.1, 0.2, -2.3, 0.9); canopy.lineTo(-2.3, 0.76); canopy.quadraticCurveTo(-1.1, 0.06, 0, 0);
-  const cg = new THREE.ExtrudeGeometry(canopy, { depth: 2.6, bevelEnabled: false }); cg.translate(0, 0, -1.3);
-  const cm = new THREE.Mesh(cg, N.portal); cm.position.set(x1 + 0.38, GY + 3.0, z + 0.25); cm.castShadow = true; scene.add(cm);
+  box(x1 + 0.38 - 2.3, GY + 3.0, z - 1.05, x1 + 0.38, GY + 3.14, z + 1.55, N.portal);   // flat canopy (straight, as in the plans)
   box(x1 + 0.02, GY + 0.25, z - 0.26, x1 + 0.05, GY + 2.95, z - 0.25, M.led, { cast: false });
   box(x0, GY + 2.98, z - 0.3, x1 + 0.38, GY + 3.0, z - 0.27, M.led, { cast: false });
   const leafM = N.portal;
@@ -327,7 +325,7 @@ for (const y of [...LV, ROOF]) {
   if (y === 0) for (const c of [0, 1]) {                 // core slab with the lift shaft open at ground level
     const sx = c ? mx(-0.9) : -2.0, ex = c ? mx(-2.0) : -0.9;
     slab(c ? CORE_B : CORE_A, y, mats, { r: 0.05, holes: [rect(sx, 5.0, ex, 6.6)] });
-  } else { slab(CORE_A, y, mats, { r: 0.05 }); slab(CORE_B, y, mats, { r: 0.05 }); }
+  } else { slab(CORE_A, y, mats, { r: 0.05, holes: y < 3 * FL ? [rect(-2.0, 5.0, -0.9, 6.6)] : [] }); slab(CORE_B, y, mats, { r: 0.05 }); }
 }
 // apartments (massing with glazing), floor 1 around A103 and floors 2–4 complete
 {
@@ -335,7 +333,8 @@ for (const y of [...LV, ROOF]) {
   const F1 = [W, [-3.15, 9.95, -0.1, 15.3], [-0.1, 8.35, 1.1, 15.3], [1.1, 8.2, 6.97, 15.3], [6.97, 0.0, 14.19, 6.75], [6.97, 8.2, 12.84, 15.3], [12.84, 4.4, mx(-3.15), 15.3], E];
   const FU = [W, [-3.15, 4.4, 1.1, 15.3], [-0.25, 0.0, 6.97, 6.75], [1.1, 8.2, 12.84, 15.3], [6.97, 0.0, 14.19, 6.75], [12.84, 4.4, mx(-3.15), 15.3], E];
   for (const r of F1) { massBox(r[0], r[1], r[2], r[3], 0); cap(r[0], r[1], r[2], r[3]); solid(r[0], r[1], r[2], r[3]); }
-  for (const y of LV.slice(1)) for (const r of FU) massBox(r[0], r[1], r[2], r[3], y);
+  const FU23 = FU.filter((r, i) => i !== 1 && i !== 2).concat([[-3.15, 9.95, -0.1, 15.3], [-0.1, 8.35, 1.1, 15.3]]);   // A203/A303 + their lobby are built for real
+  for (const y of LV.slice(1)) for (const r of (y < 3 * FL ? FU23 : FU)) massBox(r[0], r[1], r[2], r[3], y);
   const WR = [[-13.8, 0.2, -13.8, -2.35], [-13.8, -2.35, -3.2, -1.8], [-3.2, -1.8, -3.2, 0.2], [-13.8, 8.4, -14.65, 8.4], [-14.65, 8.4, -15.5, 17.2], [-15.5, 17.2, -3.2, 16.5], [-3.2, 16.5, -3.2, 16.3]];
   const ER = WR.map(([a, b, c, d]) => [mx(a), b, mx(c), d]);
   const CR = [[-0.25, 0, -0.25, -1.85], [-0.25, -1.85, 6.2, -1.85], [6.2, -1.85, 14.19, -1.0], [14.19, -1.0, 14.19, 0], [-0.25, 15.3, -0.25, 17.0], [-0.25, 17.0, 14.19, 17.0], [14.19, 17.0, 14.19, 15.3]];

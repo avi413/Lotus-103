@@ -11,6 +11,7 @@ const discG = new THREE.CircleGeometry(0.06, 28); discG.rotateX(Math.PI / 2);
 const ringG = new THREE.RingGeometry(0.06, 0.075, 28); ringG.rotateX(Math.PI / 2);
 function downlights(pts, y = H) { for (const [x, z] of pts) { const d = new THREE.Mesh(discG, M.disc); d.position.set(x, y - 0.004, z); scene.add(d); const r = new THREE.Mesh(ringG, M.black); r.position.set(x, y - 0.003, z); scene.add(r); } }
 
+const __pre1 = new Set(scene.children);   // everything built from here to the end of the interior is floor 1 — copied to floors 2 and 3
 // ---- building masses (below, above, neighbours)
 box(-2.9, 0, 4.4, -0.25, H, 4.9, M.wallOut); solid(-2.9, 4.4, -0.25, 4.9); cap(-2.9, 4.4, -0.25, 4.9);                  // service duct
 box(-3.15, -0.02, 4.4, -2.9, H, 4.9, M.wallOut);
@@ -109,8 +110,7 @@ ceil(-2.9, 6.75, -0.25, 9.7, M.wallLobby); ceil(-0.25, 6.75, 1.0, 8.2, M.wallLob
 box(-2.3, 0, 9.68, -1.3, 2.1, 9.7, M.woodDarkLobby);           // stair door
 box(0.05, 0, 8.18, 0.95, 2.1, 8.2, M.woodDarkLobby);            // A104 door
 box(-2.9, 0, 7.0, -2.88, H, 7.9, M.woodDarkLobby, { cast: false });
-textPlate('A103', 0.26, 0.1, 0.52, 2.3, 6.752, 0);
-textPlate('A104', 0.26, 0.1, 0.5, 2.3, 8.178, Math.PI);
+const plates1 = [textPlate('A103', 0.26, 0.1, 0.52, 2.3, 6.752, 0), textPlate('A104', 0.26, 0.1, 0.5, 2.3, 8.178, Math.PI)];
 textPlate('מעלית', 0.36, 0.11, -1.45, 2.3, 6.752, 0);
 textPlate('מדרגות', 0.4, 0.11, -1.8, 2.3, 9.678, Math.PI);
 downlights([[-2.2, 7.4], [-1.0, 7.4], [0.3, 7.4], [-2.2, 8.9], [-1.0, 8.9]]);

@@ -97,7 +97,7 @@ body.top #topCtl{display:grid}
     <button data-tc="up" aria-label="מבט מלמעלה יותר">⤒</button><button data-tc="down" aria-label="מבט מהצד">⤓</button>
     <button data-tc="pan" aria-label="מצב הזזה">✥</button><button data-tc="reset" aria-label="איפוס">◎</button>
   </div>
-  <div id="liftPanel" hidden><span>מעלית</span><button data-floor="1">1</button><button data-floor="0">0</button></div>
+  <div id="liftPanel" hidden><span>מעלית</span><button data-floor="3">3</button><button data-floor="2">2</button><button data-floor="1">1</button><button data-floor="0">0</button></div>
   <div id="xhair"></div><div id="lockTip"><b>לחצו על המסך</b> כדי לשלוט במבט עם העכבר<br>↑ ↓ / W S — קדימה ואחורה · ← → — סיבוב · A D — צעד הצידה · Shift — ריצה<br><span style="opacity:.7">Esc — שחרור העכבר</span></div>
   <div id="hint">↑ ↓ / W S — הליכה · ← → — סיבוב · A D — הצידה · עכבר — הסתכלות · Shift — ריצה · Esc — שחרור העכבר · במעלית: בוחרים קומה בכפתורים · במבט מלמעלה: גרירה מסובבת, גלגלת מקרבת, לחיצה כפולה — הולכים משם</div>
 </div>
@@ -126,7 +126,7 @@ body.top #topCtl{display:grid}
   <h2>דירה A103</h2>
   <p class="sub">חדר שינה וסלון · 49.28 מ״ר · מרפסת מקורה 12.81 מ״ר</p>
   <div class="seg"><button data-mode="top">מבט מלמעלה</button><button data-mode="walk">הליכה</button></div>
-  <div class="chips" style="margin-bottom:8px"><button class="chip" data-lv="-1">מרתף חניה</button><button class="chip" data-lv="0">קומת קרקע וחצר</button><button class="chip on" data-lv="1">קומה 1 · הדירה</button></div>
+  <div class="chips" style="margin-bottom:8px"><button class="chip" data-lv="-1">מרתף חניה</button><button class="chip" data-lv="0">קומת קרקע וחצר</button><button class="chip on" data-lv="1">קומה 1 · A103</button><button class="chip" data-lv="2">קומה 2 · A203</button><button class="chip" data-lv="3">קומה 3 · A303</button></div>
   <div class="chips">
     <button class="chip" data-top="flat">מבט על ישר</button>
     <button class="chip on" data-top="angle">מבט בזווית</button>
@@ -541,7 +541,7 @@ function textPlate(lines, w, h, x, y, z, ry, bg = '#141414', fg = '#e8dcc2') {
   g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `600 ${Math.round(c.height * 0.55)}px Heebo, sans-serif`;
   g.fillText(lines, c.width / 2, c.height / 2);
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), reg(new THREE.MeshBasicMaterial({ map: toTex(c, true, false) }), { room: 'lobby' }));
-  m.position.set(x, y, z); m.rotation.y = ry; scene.add(m);
+  m.position.set(x, y, z); m.rotation.y = ry; scene.add(m); return m;
 }
 
 /* =====================================================================
@@ -556,6 +556,7 @@ const discG = new THREE.CircleGeometry(0.06, 28); discG.rotateX(Math.PI / 2);
 const ringG = new THREE.RingGeometry(0.06, 0.075, 28); ringG.rotateX(Math.PI / 2);
 function downlights(pts, y = H) { for (const [x, z] of pts) { const d = new THREE.Mesh(discG, M.disc); d.position.set(x, y - 0.004, z); scene.add(d); const r = new THREE.Mesh(ringG, M.black); r.position.set(x, y - 0.003, z); scene.add(r); } }
 
+const __pre1 = new Set(scene.children);   // everything built from here to the end of the interior is floor 1 — copied to floors 2 and 3
 // ---- building masses (below, above, neighbours)
 box(-2.9, 0, 4.4, -0.25, H, 4.9, M.wallOut); solid(-2.9, 4.4, -0.25, 4.9); cap(-2.9, 4.4, -0.25, 4.9);                  // service duct
 box(-3.15, -0.02, 4.4, -2.9, H, 4.9, M.wallOut);
@@ -654,8 +655,7 @@ ceil(-2.9, 6.75, -0.25, 9.7, M.wallLobby); ceil(-0.25, 6.75, 1.0, 8.2, M.wallLob
 box(-2.3, 0, 9.68, -1.3, 2.1, 9.7, M.woodDarkLobby);           // stair door
 box(0.05, 0, 8.18, 0.95, 2.1, 8.2, M.woodDarkLobby);            // A104 door
 box(-2.9, 0, 7.0, -2.88, H, 7.9, M.woodDarkLobby, { cast: false });
-textPlate('A103', 0.26, 0.1, 0.52, 2.3, 6.752, 0);
-textPlate('A104', 0.26, 0.1, 0.5, 2.3, 8.178, Math.PI);
+const plates1 = [textPlate('A103', 0.26, 0.1, 0.52, 2.3, 6.752, 0), textPlate('A104', 0.26, 0.1, 0.5, 2.3, 8.178, Math.PI)];
 textPlate('מעלית', 0.36, 0.11, -1.45, 2.3, 6.752, 0);
 textPlate('מדרגות', 0.4, 0.11, -1.8, 2.3, 9.678, Math.PI);
 downlights([[-2.2, 7.4], [-1.0, 7.4], [0.3, 7.4], [-2.2, 8.9], [-1.0, 8.9]]);
@@ -968,6 +968,23 @@ drapes(3.82, 6.67, 0.13, 2.6);
   solid(6.22, -1.74, 6.68, -0.4); solid(5.3, -1.38, 5.94, -0.76); solid(4.8, -1.3, 5.24, -0.84); solid(5.4, -0.69, 5.84, -0.25);
 }
 
+/* ================= FLOORS 2 AND 3: A203 and A303 directly above A103 — same plan, same interior and lobby ================= */
+const upLandings = {};
+{
+  const skip = new Set([cab, dayG, nightG, liftDoor.L, liftDoor.R, ...plates1, ...doors.map(d => d.pivot)]);
+  const src = scene.children.filter(o => !__pre1.has(o) && !skip.has(o) && !o.isLight);
+  const d1 = doors.filter(d => d.lvl === 1), dayKids = [...dayG.children], nightKids = [...nightG.children];
+  for (const f of [2, 3]) {
+    const dy = (f - 1) * 3.2, up = o => { const c = o.clone(); c.position.y += dy; return c; };
+    for (const o of src) scene.add(up(o));
+    for (const o of dayKids) dayG.add(up(o));
+    for (const o of nightKids) nightG.add(up(o));
+    for (const d of d1) { const p = up(d.pivot); scene.add(p); doors.push({ ...d, pivot: p, k: 0, lvl: f }); }
+    upLandings[f] = { L: up(liftDoor.L), R: up(liftDoor.R), k: 0 }; scene.add(upLandings[f].L, upLandings[f].R);
+    textPlate('A' + f + '03', 0.26, 0.1, 0.52, dy + 2.3, 6.752, 0); textPlate('A' + f + '04', 0.26, 0.1, 0.5, dy + 2.3, 8.178, Math.PI);
+  }
+}
+
 /* =====================================================================
    SITE + BUILDING  (ground-floor plan "Block A & B / C", first-floor plan Block A & B)
    Same coordinates as the flat. Ground level y = GY = −3.2, floor-to-floor 3.2 m.
@@ -1179,9 +1196,7 @@ for (const [a, b] of [GATE_S1, GATE_S2]) box(b + 0.15, GY + 0.02, PS + 0.26, b +
 {
   const x0 = GATE_PED[0] - 0.3, x1 = GATE_PED[1], z = PN;
   box(x1, GY, z - 0.25, x1 + 0.38, GY + 3.05, z + 0.25, N.portal);
-  const canopy = new THREE.Shape(); canopy.moveTo(0, 0); canopy.lineTo(0, 0.14); canopy.quadraticCurveTo(-1.1, 0.2, -2.3, 0.9); canopy.lineTo(-2.3, 0.76); canopy.quadraticCurveTo(-1.1, 0.06, 0, 0);
-  const cg = new THREE.ExtrudeGeometry(canopy, { depth: 2.6, bevelEnabled: false }); cg.translate(0, 0, -1.3);
-  const cm = new THREE.Mesh(cg, N.portal); cm.position.set(x1 + 0.38, GY + 3.0, z + 0.25); cm.castShadow = true; scene.add(cm);
+  box(x1 + 0.38 - 2.3, GY + 3.0, z - 1.05, x1 + 0.38, GY + 3.14, z + 1.55, N.portal);   // flat canopy (straight, as in the plans)
   box(x1 + 0.02, GY + 0.25, z - 0.26, x1 + 0.05, GY + 2.95, z - 0.25, M.led, { cast: false });
   box(x0, GY + 2.98, z - 0.3, x1 + 0.38, GY + 3.0, z - 0.27, M.led, { cast: false });
   const leafM = N.portal;
@@ -1296,7 +1311,7 @@ for (const y of [...LV, ROOF]) {
   if (y === 0) for (const c of [0, 1]) {                 // core slab with the lift shaft open at ground level
     const sx = c ? mx(-0.9) : -2.0, ex = c ? mx(-2.0) : -0.9;
     slab(c ? CORE_B : CORE_A, y, mats, { r: 0.05, holes: [rect(sx, 5.0, ex, 6.6)] });
-  } else { slab(CORE_A, y, mats, { r: 0.05 }); slab(CORE_B, y, mats, { r: 0.05 }); }
+  } else { slab(CORE_A, y, mats, { r: 0.05, holes: y < 3 * FL ? [rect(-2.0, 5.0, -0.9, 6.6)] : [] }); slab(CORE_B, y, mats, { r: 0.05 }); }
 }
 // apartments (massing with glazing), floor 1 around A103 and floors 2–4 complete
 {
@@ -1304,7 +1319,8 @@ for (const y of [...LV, ROOF]) {
   const F1 = [W, [-3.15, 9.95, -0.1, 15.3], [-0.1, 8.35, 1.1, 15.3], [1.1, 8.2, 6.97, 15.3], [6.97, 0.0, 14.19, 6.75], [6.97, 8.2, 12.84, 15.3], [12.84, 4.4, mx(-3.15), 15.3], E];
   const FU = [W, [-3.15, 4.4, 1.1, 15.3], [-0.25, 0.0, 6.97, 6.75], [1.1, 8.2, 12.84, 15.3], [6.97, 0.0, 14.19, 6.75], [12.84, 4.4, mx(-3.15), 15.3], E];
   for (const r of F1) { massBox(r[0], r[1], r[2], r[3], 0); cap(r[0], r[1], r[2], r[3]); solid(r[0], r[1], r[2], r[3]); }
-  for (const y of LV.slice(1)) for (const r of FU) massBox(r[0], r[1], r[2], r[3], y);
+  const FU23 = FU.filter((r, i) => i !== 1 && i !== 2).concat([[-3.15, 9.95, -0.1, 15.3], [-0.1, 8.35, 1.1, 15.3]]);   // A203/A303 + their lobby are built for real
+  for (const y of LV.slice(1)) for (const r of (y < 3 * FL ? FU23 : FU)) massBox(r[0], r[1], r[2], r[3], y);
   const WR = [[-13.8, 0.2, -13.8, -2.35], [-13.8, -2.35, -3.2, -1.8], [-3.2, -1.8, -3.2, 0.2], [-13.8, 8.4, -14.65, 8.4], [-14.65, 8.4, -15.5, 17.2], [-15.5, 17.2, -3.2, 16.5], [-3.2, 16.5, -3.2, 16.3]];
   const ER = WR.map(([a, b, c, d]) => [mx(a), b, mx(c), d]);
   const CR = [[-0.25, 0, -0.25, -1.85], [-0.25, -1.85, 6.2, -1.85], [6.2, -1.85, 14.19, -1.0], [14.19, -1.0, 14.19, 0], [-0.25, 15.3, -0.25, 17.0], [-0.25, 17.0, 14.19, 17.0], [14.19, 17.0, 14.19, 15.3]];
@@ -1940,7 +1956,8 @@ lamp(8.0, BY + 2.3, 36.5, 0xf4f7ff, 34, 16); lamp(20.0, BY + 2.3, 37.0, 0xf4f7ff
 lamps.push({ l: (() => { const l = new THREE.PointLight(0xffd9a8, 1, 26, 2); l.position.set(6.0, GY + 4.0, -5.4); scene.add(l); return l; })(), I: 60, night: true });
 
 // Only the lights of the level you are on are switched on: every point light costs per pixel on every surface (big win on phones).
-for (const L of lamps) { const y = L.l.parent === scene ? L.l.position.y : 0; L.lvl = L.night || L.l.parent !== scene ? 'all' : y >= 0 ? 1 : y >= GY ? 0 : -1; }
+for (const L of lamps.slice()) { const p = L.l.position; if (L.l.parent === scene && !L.night && p.y >= 0 && p.y < FL) for (const f of [2, 3]) { const c = lamp(p.x, p.y + (f - 1) * FL, p.z, L.l.color.getHex(), L.I, L.l.distance); Object.assign(lamps[lamps.length - 1], { I: L.I }); } }
+for (const L of lamps) { const y = L.l.parent === scene ? L.l.position.y : 0; L.lvl = L.night || L.l.parent !== scene ? 'all' : y >= 0 ? Math.floor(y / FL) + 1 : y >= GY ? 0 : -1; }
 let lightLvl = null;
 function applyLightLvl(lv) { if (lv === lightLvl) return; lightLvl = lv; for (const L of lamps) L.l.visible = L.lvl === 'all' || L.lvl === lv; }
 /* =====================================================================
@@ -2004,7 +2021,7 @@ const JUMPS = [
   { n: 'מקלחות חוץ וברביקיו', lvl: 0, go: [34.2, 8.4, 0.35] },
   { n: 'בריכה', lvl: 0, go: [34.1, 27.3, 0] }, { n: 'חצר משחקים', lvl: 0, go: [36.2, 33.5, -2.3] },
   { n: 'ירידה לחניון', lvl: 0, go: [28.25, 8.9, Math.PI] }, { n: 'חניון במרתף', lvl: -1, go: [28.25, 34.2, Math.PI / 2 + 0.3] },
-  { n: 'לובי קומה 1', lvl: 1, go: [-1.6, 8.4, -0.55] }, { n: '7 מיטות — מבט על הסלון', lvl: 1, go: [0.75, 5.45, -0.35], night: true }, { n: 'סלון', lvl: 1, go: [2.4, 5.2, 0.12] }, { n: 'מטבח', lvl: 1, go: [2.2, 2.0, Math.PI - 0.1] },
+  { n: 'לובי קומה 1', lvl: 1, go: [-1.6, 8.4, -0.55] }, { n: 'דירה A203 (קומה 2)', lvl: 2, go: [0.5, 5.4, -0.35] }, { n: 'דירה A303 (קומה 3)', lvl: 3, go: [0.5, 5.4, -0.35] }, { n: '7 מיטות — מבט על הסלון', lvl: 1, go: [0.75, 5.45, -0.35], night: true }, { n: 'סלון', lvl: 1, go: [2.4, 5.2, 0.12] }, { n: 'מטבח', lvl: 1, go: [2.2, 2.0, Math.PI - 0.1] },
   { n: 'חדר שינה', lvl: 1, go: [4.25, 3.55, -0.62] }, { n: 'רחצה', lvl: 1, go: [5.5, 5.05, -2.45] }, { n: 'מרפסת', lvl: 1, go: [0.6, -1.0, -Math.PI / 2] }
 ];
 const LABELS = [
@@ -2024,18 +2041,18 @@ const LABELS = [
   { lvl: -1, n: 'רמפה', d: 'מהחצר', p: [28.25, 24.0], accent: true }, { lvl: -1, n: 'חניון תת־קרקעי', d: 'בלוק C', p: [18.0, 36.5] },
   { lvl: -1, n: 'מעלית C ומדרגות', d: '', p: [18.0, 30.0] }, { lvl: -1, n: 'מחסנים', d: '', p: [4.2, 40.4] }, { lvl: -1, n: 'חדרי חשמל', d: '', p: [24.9, 31.4] }
 ];
-function roomAt(x, z, lvl) { for (const R of ROOMS) if ((R.lvl === lvl || (R.lvl === -1 && R.n === 'מעלית' && lvl >= 0)) && x >= R.r[0] && x <= R.r[2] && z >= R.r[1] && z <= R.r[3]) return R; return null; }
+function roomAt(x, z, lvl) { if (lvl >= 2) lvl = 1; for (const R of ROOMS) if ((R.lvl === lvl || (R.lvl === -1 && R.n === 'מעלית' && lvl >= 0)) && x >= R.r[0] && x <= R.r[2] && z >= R.r[1] && z <= R.r[3]) return R; return null; }
 
 /* =====================================================================
    PLAYER, COLLISION, LIFT
    ===================================================================== */
-const lvlY = l => l === 1 ? 0 : l === 0 ? GY : BY;
+const lvlY = l => l >= 1 ? (l - 1) * FL : l === 0 ? GY : BY;
 const onRamp = (x, z) => x > RAMP[0] && x < RAMP[2] && z > RAMP[1] && z < RAMP[3];
 const player = { x: 6.0, z: -5.7, yaw: Math.PI, pitch: -0.03, bob: 0, lvl: 0, fy: GY };
 const EYE = 1.62, RAD = 0.22;
-const SOL = { 0: solids0, 1: solids, '-1': solidsB };
+const SOL = { 0: solids0, 1: solids, 2: solids, 3: solids, '-1': solidsB };   // A203 / A303 share A103's plan
 const LIFT = { lvl: 0, y: GY, state: 'idle', t: 0, from: 0, to: 0, ride: false, hold: Infinity };
-const landings = [landing0, liftDoor];
+const landings = [landing0, liftDoor, upLandings[2], upLandings[3]];
 const inCabRect = (x, z) => x > -2.0 && x < -0.9 && z > 5.0 && z < 6.64;
 function dynSolids(lvl) {
   const out = []; if (lvl < 0) return out;
@@ -2064,14 +2081,14 @@ function teleport(lvl, x, z, yaw) { player.lvl = lvl; player.fy = onRamp(x, z) &
    ===================================================================== */
 let mode = 'walk', topStyle = 'angle', cutaway = true, showLabels = true, topLvl = 1;
 const orbit = { tx: 2.0, tz: 3.4, theta: -0.5, phi: 0.75, r: 10.5 }, orbitGoal = { ...orbit };
-const rLim = () => topLvl === 1 ? [4, 40] : [8, 160];
+const rLim = () => topLvl >= 1 ? [4, 40] : [8, 160];
 function frameTop() {
   const portrait = innerWidth < innerHeight;
   if (topLvl === 0) Object.assign(orbitGoal, { tx: 12, tz: 21, r: portrait ? 95 : 68 });
   else if (topLvl === -1) Object.assign(orbitGoal, { tx: 19, tz: 34, r: portrait ? 60 : 42 });
   else Object.assign(orbitGoal, { tx: 2.0, tz: 3.4, r: portrait ? 15 : 10.5 });
   orbitGoal.theta = topStyle === 'flat' ? 0 : -0.5;
-  orbitGoal.phi = topStyle === 'flat' ? 0.001 : (topLvl === 1 ? 0.78 : 0.85);
+  orbitGoal.phi = topStyle === 'flat' ? 0.001 : (topLvl >= 1 ? 0.78 : 0.85);
 }
 function setMode(m) {
   const was = mode; mode = m; dirtyShadow();
@@ -2088,7 +2105,7 @@ function applyCut() { dirtyShadow();
   let y = 1e4;
   if (mode === 'top') y = topLvl === -1 ? BY + 1.4 : topLvl === 0 ? (cutaway ? -0.45 : 1e4) : (cutaway ? 1.3 : H - 0.05);
   clipPlane.constant = y;
-  caps.visible = mode === 'top' && topLvl === 1 && y < 1e3; caps.position.y = y - 0.002;
+  caps.visible = mode === 'top' && topLvl >= 1 && y < 1e3; caps.position.y = y - 0.002;
   caps0m.visible = mode === 'top' && topLvl === 0 && y < 1e3; caps0m.position.y = y - 0.002;
   capsBm.visible = mode === 'top' && topLvl === -1; capsBm.position.y = y - 0.002;
 }
@@ -2247,7 +2264,7 @@ function update(dt, now) {
   }
   if (LIFT.state === 'opening' && landings[LIFT.lvl].k > 0.97) LIFT.state = 'idle';
   cab.position.y = LIFT.y;
-  for (let L = 0; L < 2; L++) {
+  for (let L = 0; L < landings.length; L++) {
     const D = landings[L];
     const open = mode === 'top' ? LIFT.lvl === L : (LIFT.lvl === L && (LIFT.state === 'idle' || LIFT.state === 'opening') && now > LIFT.hold && ((player.lvl === L && Math.hypot(player.x + 1.45, player.z - 6.7) < 2.8) || LIFT.state === 'opening'));
     D.k += ((open ? 1 : 0) - D.k) * Math.min(1, dt * 2.2); const e = smooth(D.k);
@@ -2271,7 +2288,7 @@ document.querySelectorAll('[data-floor]').forEach(b => b.classList.toggle('on', 
 let labelEls = [];
 function buildLabels() {
   const box = $('labels'); box.innerHTML = '';
-  labelEls = LABELS.filter(L => L.lvl === topLvl && (!L.night || sleepMode)).map(L => { const d = document.createElement('div'); d.className = 'lbl' + (L.accent ? ' acc' : ''); d.innerHTML = `<b>${L.n}</b>${L.d ? `<span>${L.d}</span>` : ''}`; box.appendChild(d); return { L, d }; });
+  labelEls = LABELS.filter(L => (L.lvl === topLvl || (topLvl >= 2 && L.lvl === 1)) && (!L.night || sleepMode)).map(L => { const d = document.createElement('div'); d.className = 'lbl' + (L.accent ? ' acc' : ''); d.innerHTML = `<b>${L.n}</b>${L.d ? `<span>${L.d}</span>` : ''}`; box.appendChild(d); return { L, d }; });
 }
 const pv3 = new THREE.Vector3();
 function placeLabels() {
@@ -2290,7 +2307,7 @@ function placeLabels() {
 function mergeStatic() {
   scene.updateMatrixWorld(true);
   const dyn = new Set(), mark = o => o && o.traverse(c => dyn.add(c));
-  doors.forEach(d => mark(d.pivot)); mark(dayG); mark(nightG); mark(cab); [liftDoor.L, liftDoor.R, landing0.L, landing0.R].forEach(mark); glassDoors.forEach(g => { mark(g.a); mark(g.b); }); mark(caps); mark(caps0m); mark(capsBm);
+  doors.forEach(d => mark(d.pivot)); mark(dayG); mark(nightG); mark(cab); [liftDoor.L, liftDoor.R, landing0.L, landing0.R, upLandings[2].L, upLandings[2].R, upLandings[3].L, upLandings[3].R].forEach(mark); glassDoors.forEach(g => { mark(g.a); mark(g.b); }); mark(caps); mark(caps0m); mark(capsBm);
   const groups = new Map();
   scene.traverse(o => {
     if (!o.isMesh || o.isInstancedMesh || dyn.has(o) || Array.isArray(o.material) || o.material.transparent) return;
@@ -2369,10 +2386,10 @@ let toastT = 0;
 function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 3600); }
 function refreshTitle() {
   const T = TIMES[curTime];
-  const LN = { '-1': 'מרתף', 0: 'קומת קרקע', 1: 'קומה 1' };
+  const LN = { '-1': 'מרתף', 0: 'קומת קרקע', 1: 'קומה 1 · A103', 2: 'קומה 2 · A203', 3: 'קומה 3 · A303' };
   if (mode === 'top') { $('tName').textContent = 'מבט מלמעלה'; $('tSub').textContent = `${topLvl === 0 ? 'קומת קרקע וחצר' : LN[topLvl]} · דצמבר ${T.t}`; return; }
   const R = curRoom, ln = LN[player.lvl];
-  $('tName').textContent = R ? R.n : (player.lvl === 0 ? 'חצר הבניין' : player.lvl < 0 ? 'חניון תת־קרקעי' : 'דירה A103');
+  $('tName').textContent = R ? R.n : (player.lvl === 0 ? 'חצר הבניין' : player.lvl < 0 ? 'חניון תת־קרקעי' : 'דירה A' + player.lvl + '03');
   $('tSub').textContent = `${ln} · דצמבר ${T.t}` + (R && R.dim ? ` · ${R.dim}` : '');
 }
 function openPanel() { $('panel').classList.add('open'); }
@@ -2402,13 +2419,13 @@ document.querySelectorAll('[data-tc]').forEach(b => b.onclick = () => {
   if (a === 'pan') { panMode = !panMode; b.classList.toggle('on', panMode); toast(panMode ? 'גרירה באצבע אחת מזיזה את המבנה' : 'גרירה באצבע אחת מסובבת ומטה'); }
   if (a === 'reset') frameTop();
 });
-document.querySelectorAll('[data-floor]').forEach(b => b.onclick = () => { const f = +b.dataset.floor; if (f === LIFT.lvl) return; if (liftCall(f, true)) toast(f === 1 ? 'עולים לקומה 1…' : 'יורדים לקומת הקרקע…'); });
+document.querySelectorAll('[data-floor]').forEach(b => b.onclick = () => { const f = +b.dataset.floor; if (f === LIFT.lvl) return; if (liftCall(f, true)) toast(f === 0 ? 'יורדים לקומת הקרקע…' : (f > LIFT.lvl ? 'עולים' : 'יורדים') + ' לקומה ' + f + '…'); });
 $('expo').oninput = e => { userExp = parseFloat(e.target.value); updateExposure(); };
 $('fsBtn').onclick = () => { try { const d = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else d.requestFullscreen && d.requestFullscreen().catch(() => toast('מסך מלא לא זמין כאן')); } catch (_) { } };
 for (const J of JUMPS) {
   const b = document.createElement('button'); b.className = 'chip'; b.textContent = J.n;
   b.onclick = () => { if (J.night && !sleepMode) setSleepUI(true); teleport(J.lvl, J.go[0], J.go[1], J.go[2]); setMode('walk'); if (isTouch) closePanel(); };
-  $(J.lvl === 1 ? 'roomList1' : 'roomList0').appendChild(b);
+  $(J.lvl >= 1 ? 'roomList1' : 'roomList0').appendChild(b);
 }
 $('startBtn').onclick = () => {
   $('intro').classList.add('gone'); started = true; document.body.classList.add('run'); tryLock();
@@ -2436,7 +2453,7 @@ function loop(now) {
   if (!perf.done && now > perf.t0) { perf.n++; perf.sum += dt; if (perf.n === 90) { perf.done = true; if (perf.sum / perf.n > 0.042 && quality === 'high') { setQuality('med'); toast('האיכות הותאמה למכשיר — אפשר לשנות בתפריט'); } } }
 }
 requestAnimationFrame(loop);
-window.__tour = { lampsInfo: () => lamps.map(L => [L.lvl, +L.l.position.x.toFixed(1), +L.l.position.y.toFixed(1), +L.l.position.z.toFixed(1), L.l.distance]), info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, progs: renderer.info.programs.length, lights: lamps.filter(L => L.l.visible).length }), setSleep: v => setSleepUI(v), collide, player, LIFT, setMode, setTopStyle, setTopLvl, applyTime, orbitGoal, orbit, teleport, liftCall, frame: (dt = 0.016) => { update(dt, performance.now() + 5000); render(); }, setQuality, get useComposer() { return useComposer; }, start: () => $('startBtn').click(), doors };
+window.__tour = { lampsInfo: () => lamps.map(L => [L.lvl, +L.l.position.x.toFixed(1), +L.l.position.y.toFixed(1), +L.l.position.z.toFixed(1), L.l.distance]), info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, progs: renderer.info.programs.length, lights: lamps.filter(L => L.l.visible).length }), setSleep: v => setSleepUI(v), collide, player, LIFT, setMode, setTopStyle, setTopLvl, applyTime, orbitGoal, orbit, teleport, liftCall, frame: (dt = 0.016) => { update(dt, performance.now() + 5000); render(); }, step: (dt = 0.016) => update(dt, performance.now() + 5000), shot: (x, z, eye, yaw, pitch, dt) => { player.x = x; player.z = z; player.yaw = yaw; player.pitch = pitch; update(dt, performance.now() + 5000); camera.position.set(x, player.fy + eye, z); camera.rotation.set(pitch, yaw, 0); render(); }, setQuality, get useComposer() { return useComposer; }, start: () => $('startBtn').click(), doors };
 
 </script>
 </body>

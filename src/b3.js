@@ -302,3 +302,20 @@ drapes(3.82, 6.67, 0.13, 2.6);
   chair(5.02, -1.07, -Math.PI / 2); chair(5.62, -0.47, Math.PI);
   solid(6.22, -1.74, 6.68, -0.4); solid(5.3, -1.38, 5.94, -0.76); solid(4.8, -1.3, 5.24, -0.84); solid(5.4, -0.69, 5.84, -0.25);
 }
+
+/* ================= FLOORS 2 AND 3: A203 and A303 directly above A103 — same plan, same interior and lobby ================= */
+const upLandings = {};
+{
+  const skip = new Set([cab, dayG, nightG, liftDoor.L, liftDoor.R, ...plates1, ...doors.map(d => d.pivot)]);
+  const src = scene.children.filter(o => !__pre1.has(o) && !skip.has(o) && !o.isLight);
+  const d1 = doors.filter(d => d.lvl === 1), dayKids = [...dayG.children], nightKids = [...nightG.children];
+  for (const f of [2, 3]) {
+    const dy = (f - 1) * 3.2, up = o => { const c = o.clone(); c.position.y += dy; return c; };
+    for (const o of src) scene.add(up(o));
+    for (const o of dayKids) dayG.add(up(o));
+    for (const o of nightKids) nightG.add(up(o));
+    for (const d of d1) { const p = up(d.pivot); scene.add(p); doors.push({ ...d, pivot: p, k: 0, lvl: f }); }
+    upLandings[f] = { L: up(liftDoor.L), R: up(liftDoor.R), k: 0 }; scene.add(upLandings[f].L, upLandings[f].R);
+    textPlate('A' + f + '03', 0.26, 0.1, 0.52, dy + 2.3, 6.752, 0); textPlate('A' + f + '04', 0.26, 0.1, 0.5, dy + 2.3, 8.178, Math.PI);
+  }
+}

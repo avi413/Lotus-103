@@ -378,5 +378,5 @@ function textPlate(lines, w, h, x, y, z, ry, bg = '#141414', fg = '#e8dcc2') {
   g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `600 ${Math.round(c.height * 0.55)}px Heebo, sans-serif`;
   g.fillText(lines, c.width / 2, c.height / 2);
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), reg(new THREE.MeshBasicMaterial({ map: toTex(c, true, false) }), { room: 'lobby' }));
-  m.position.set(x, y, z); m.rotation.y = ry; scene.add(m);
+  m.position.set(x, y, z); m.rotation.y = ry; scene.add(m); return m;
 }

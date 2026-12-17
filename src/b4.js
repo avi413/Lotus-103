@@ -90,7 +90,8 @@ lamp(8.0, BY + 2.3, 36.5, 0xf4f7ff, 34, 16); lamp(20.0, BY + 2.3, 37.0, 0xf4f7ff
 lamps.push({ l: (() => { const l = new THREE.PointLight(0xffd9a8, 1, 26, 2); l.position.set(6.0, GY + 4.0, -5.4); scene.add(l); return l; })(), I: 60, night: true });
 
 // Only the lights of the level you are on are switched on: every point light costs per pixel on every surface (big win on phones).
-for (const L of lamps) { const y = L.l.parent === scene ? L.l.position.y : 0; L.lvl = L.night || L.l.parent !== scene ? 'all' : y >= 0 ? 1 : y >= GY ? 0 : -1; }
+for (const L of lamps.slice()) { const p = L.l.position; if (L.l.parent === scene && !L.night && p.y >= 0 && p.y < FL) for (const f of [2, 3]) { const c = lamp(p.x, p.y + (f - 1) * FL, p.z, L.l.color.getHex(), L.I, L.l.distance); Object.assign(lamps[lamps.length - 1], { I: L.I }); } }
+for (const L of lamps) { const y = L.l.parent === scene ? L.l.position.y : 0; L.lvl = L.night || L.l.parent !== scene ? 'all' : y >= 0 ? Math.floor(y / FL) + 1 : y >= GY ? 0 : -1; }
 let lightLvl = null;
 function applyLightLvl(lv) { if (lv === lightLvl) return; lightLvl = lv; for (const L of lamps) L.l.visible = L.lvl === 'all' || L.lvl === lv; }
 /* =====================================================================
@@ -154,7 +155,7 @@ const JUMPS = [
   { n: 'מקלחות חוץ וברביקיו', lvl: 0, go: [34.2, 8.4, 0.35] },
   { n: 'בריכה', lvl: 0, go: [34.1, 27.3, 0] }, { n: 'חצר משחקים', lvl: 0, go: [36.2, 33.5, -2.3] },
   { n: 'ירידה לחניון', lvl: 0, go: [28.25, 8.9, Math.PI] }, { n: 'חניון במרתף', lvl: -1, go: [28.25, 34.2, Math.PI / 2 + 0.3] },
-  { n: 'לובי קומה 1', lvl: 1, go: [-1.6, 8.4, -0.55] }, { n: '7 מיטות — מבט על הסלון', lvl: 1, go: [0.75, 5.45, -0.35], night: true }, { n: 'סלון', lvl: 1, go: [2.4, 5.2, 0.12] }, { n: 'מטבח', lvl: 1, go: [2.2, 2.0, Math.PI - 0.1] },
+  { n: 'לובי קומה 1', lvl: 1, go: [-1.6, 8.4, -0.55] }, { n: 'דירה A203 (קומה 2)', lvl: 2, go: [0.5, 5.4, -0.35] }, { n: 'דירה A303 (קומה 3)', lvl: 3, go: [0.5, 5.4, -0.35] }, { n: '7 מיטות — מבט על הסלון', lvl: 1, go: [0.75, 5.45, -0.35], night: true }, { n: 'סלון', lvl: 1, go: [2.4, 5.2, 0.12] }, { n: 'מטבח', lvl: 1, go: [2.2, 2.0, Math.PI - 0.1] },
   { n: 'חדר שינה', lvl: 1, go: [4.25, 3.55, -0.62] }, { n: 'רחצה', lvl: 1, go: [5.5, 5.05, -2.45] }, { n: 'מרפסת', lvl: 1, go: [0.6, -1.0, -Math.PI / 2] }
 ];
 const LABELS = [
@@ -174,18 +175,18 @@ const LABELS = [
   { lvl: -1, n: 'רמפה', d: 'מהחצר', p: [28.25, 24.0], accent: true }, { lvl: -1, n: 'חניון תת־קרקעי', d: 'בלוק C', p: [18.0, 36.5] },
   { lvl: -1, n: 'מעלית C ומדרגות', d: '', p: [18.0, 30.0] }, { lvl: -1, n: 'מחסנים', d: '', p: [4.2, 40.4] }, { lvl: -1, n: 'חדרי חשמל', d: '', p: [24.9, 31.4] }
 ];
-function roomAt(x, z, lvl) { for (const R of ROOMS) if ((R.lvl === lvl || (R.lvl === -1 && R.n === 'מעלית' && lvl >= 0)) && x >= R.r[0] && x <= R.r[2] && z >= R.r[1] && z <= R.r[3]) return R; return null; }
+function roomAt(x, z, lvl) { if (lvl >= 2) lvl = 1; for (const R of ROOMS) if ((R.lvl === lvl || (R.lvl === -1 && R.n === 'מעלית' && lvl >= 0)) && x >= R.r[0] && x <= R.r[2] && z >= R.r[1] && z <= R.r[3]) return R; return null; }
 
 /* =====================================================================
    PLAYER, COLLISION, LIFT
    ===================================================================== */
-const lvlY = l => l === 1 ? 0 : l === 0 ? GY : BY;
+const lvlY = l => l >= 1 ? (l - 1) * FL : l === 0 ? GY : BY;
 const onRamp = (x, z) => x > RAMP[0] && x < RAMP[2] && z > RAMP[1] && z < RAMP[3];
 const player = { x: 6.0, z: -5.7, yaw: Math.PI, pitch: -0.03, bob: 0, lvl: 0, fy: GY };
 const EYE = 1.62, RAD = 0.22;
-const SOL = { 0: solids0, 1: solids, '-1': solidsB };
+const SOL = { 0: solids0, 1: solids, 2: solids, 3: solids, '-1': solidsB };   // A203 / A303 share A103's plan
 const LIFT = { lvl: 0, y: GY, state: 'idle', t: 0, from: 0, to: 0, ride: false, hold: Infinity };
-const landings = [landing0, liftDoor];
+const landings = [landing0, liftDoor, upLandings[2], upLandings[3]];
 const inCabRect = (x, z) => x > -2.0 && x < -0.9 && z > 5.0 && z < 6.64;
 function dynSolids(lvl) {
   const out = []; if (lvl < 0) return out;
@@ -214,14 +215,14 @@ function teleport(lvl, x, z, yaw) { player.lvl = lvl; player.fy = onRamp(x, z) &
    ===================================================================== */
 let mode = 'walk', topStyle = 'angle', cutaway = true, showLabels = true, topLvl = 1;
 const orbit = { tx: 2.0, tz: 3.4, theta: -0.5, phi: 0.75, r: 10.5 }, orbitGoal = { ...orbit };
-const rLim = () => topLvl === 1 ? [4, 40] : [8, 160];
+const rLim = () => topLvl >= 1 ? [4, 40] : [8, 160];
 function frameTop() {
   const portrait = innerWidth < innerHeight;
   if (topLvl === 0) Object.assign(orbitGoal, { tx: 12, tz: 21, r: portrait ? 95 : 68 });
   else if (topLvl === -1) Object.assign(orbitGoal, { tx: 19, tz: 34, r: portrait ? 60 : 42 });
   else Object.assign(orbitGoal, { tx: 2.0, tz: 3.4, r: portrait ? 15 : 10.5 });
   orbitGoal.theta = topStyle === 'flat' ? 0 : -0.5;
-  orbitGoal.phi = topStyle === 'flat' ? 0.001 : (topLvl === 1 ? 0.78 : 0.85);
+  orbitGoal.phi = topStyle === 'flat' ? 0.001 : (topLvl >= 1 ? 0.78 : 0.85);
 }
 function setMode(m) {
   const was = mode; mode = m; dirtyShadow();
@@ -238,7 +239,7 @@ function applyCut() { dirtyShadow();
   let y = 1e4;
   if (mode === 'top') y = topLvl === -1 ? BY + 1.4 : topLvl === 0 ? (cutaway ? -0.45 : 1e4) : (cutaway ? 1.3 : H - 0.05);
   clipPlane.constant = y;
-  caps.visible = mode === 'top' && topLvl === 1 && y < 1e3; caps.position.y = y - 0.002;
+  caps.visible = mode === 'top' && topLvl >= 1 && y < 1e3; caps.position.y = y - 0.002;
   caps0m.visible = mode === 'top' && topLvl === 0 && y < 1e3; caps0m.position.y = y - 0.002;
   capsBm.visible = mode === 'top' && topLvl === -1; capsBm.position.y = y - 0.002;
 }
@@ -397,7 +398,7 @@ function update(dt, now) {
   }
   if (LIFT.state === 'opening' && landings[LIFT.lvl].k > 0.97) LIFT.state = 'idle';
   cab.position.y = LIFT.y;
-  for (let L = 0; L < 2; L++) {
+  for (let L = 0; L < landings.length; L++) {
     const D = landings[L];
     const open = mode === 'top' ? LIFT.lvl === L : (LIFT.lvl === L && (LIFT.state === 'idle' || LIFT.state === 'opening') && now > LIFT.hold && ((player.lvl === L && Math.hypot(player.x + 1.45, player.z - 6.7) < 2.8) || LIFT.state === 'opening'));
     D.k += ((open ? 1 : 0) - D.k) * Math.min(1, dt * 2.2); const e = smooth(D.k);
@@ -421,7 +422,7 @@ document.querySelectorAll('[data-floor]').forEach(b => b.classList.toggle('on', 
 let labelEls = [];
 function buildLabels() {
   const box = $('labels'); box.innerHTML = '';
-  labelEls = LABELS.filter(L => L.lvl === topLvl && (!L.night || sleepMode)).map(L => { const d = document.createElement('div'); d.className = 'lbl' + (L.accent ? ' acc' : ''); d.innerHTML = `<b>${L.n}</b>${L.d ? `<span>${L.d}</span>` : ''}`; box.appendChild(d); return { L, d }; });
+  labelEls = LABELS.filter(L => (L.lvl === topLvl || (topLvl >= 2 && L.lvl === 1)) && (!L.night || sleepMode)).map(L => { const d = document.createElement('div'); d.className = 'lbl' + (L.accent ? ' acc' : ''); d.innerHTML = `<b>${L.n}</b>${L.d ? `<span>${L.d}</span>` : ''}`; box.appendChild(d); return { L, d }; });
 }
 const pv3 = new THREE.Vector3();
 function placeLabels() {
@@ -440,7 +441,7 @@ function placeLabels() {
 function mergeStatic() {
   scene.updateMatrixWorld(true);
   const dyn = new Set(), mark = o => o && o.traverse(c => dyn.add(c));
-  doors.forEach(d => mark(d.pivot)); mark(dayG); mark(nightG); mark(cab); [liftDoor.L, liftDoor.R, landing0.L, landing0.R].forEach(mark); glassDoors.forEach(g => { mark(g.a); mark(g.b); }); mark(caps); mark(caps0m); mark(capsBm);
+  doors.forEach(d => mark(d.pivot)); mark(dayG); mark(nightG); mark(cab); [liftDoor.L, liftDoor.R, landing0.L, landing0.R, upLandings[2].L, upLandings[2].R, upLandings[3].L, upLandings[3].R].forEach(mark); glassDoors.forEach(g => { mark(g.a); mark(g.b); }); mark(caps); mark(caps0m); mark(capsBm);
   const groups = new Map();
   scene.traverse(o => {
     if (!o.isMesh || o.isInstancedMesh || dyn.has(o) || Array.isArray(o.material) || o.material.transparent) return;
@@ -519,10 +520,10 @@ let toastT = 0;
 function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 3600); }
 function refreshTitle() {
   const T = TIMES[curTime];
-  const LN = { '-1': 'מרתף', 0: 'קומת קרקע', 1: 'קומה 1' };
+  const LN = { '-1': 'מרתף', 0: 'קומת קרקע', 1: 'קומה 1 · A103', 2: 'קומה 2 · A203', 3: 'קומה 3 · A303' };
   if (mode === 'top') { $('tName').textContent = 'מבט מלמעלה'; $('tSub').textContent = `${topLvl === 0 ? 'קומת קרקע וחצר' : LN[topLvl]} · דצמבר ${T.t}`; return; }
   const R = curRoom, ln = LN[player.lvl];
-  $('tName').textContent = R ? R.n : (player.lvl === 0 ? 'חצר הבניין' : player.lvl < 0 ? 'חניון תת־קרקעי' : 'דירה A103');
+  $('tName').textContent = R ? R.n : (player.lvl === 0 ? 'חצר הבניין' : player.lvl < 0 ? 'חניון תת־קרקעי' : 'דירה A' + player.lvl + '03');
   $('tSub').textContent = `${ln} · דצמבר ${T.t}` + (R && R.dim ? ` · ${R.dim}` : '');
 }
 function openPanel() { $('panel').classList.add('open'); }
@@ -552,13 +553,13 @@ document.querySelectorAll('[data-tc]').forEach(b => b.onclick = () => {
   if (a === 'pan') { panMode = !panMode; b.classList.toggle('on', panMode); toast(panMode ? 'גרירה באצבע אחת מזיזה את המבנה' : 'גרירה באצבע אחת מסובבת ומטה'); }
   if (a === 'reset') frameTop();
 });
-document.querySelectorAll('[data-floor]').forEach(b => b.onclick = () => { const f = +b.dataset.floor; if (f === LIFT.lvl) return; if (liftCall(f, true)) toast(f === 1 ? 'עולים לקומה 1…' : 'יורדים לקומת הקרקע…'); });
+document.querySelectorAll('[data-floor]').forEach(b => b.onclick = () => { const f = +b.dataset.floor; if (f === LIFT.lvl) return; if (liftCall(f, true)) toast(f === 0 ? 'יורדים לקומת הקרקע…' : (f > LIFT.lvl ? 'עולים' : 'יורדים') + ' לקומה ' + f + '…'); });
 $('expo').oninput = e => { userExp = parseFloat(e.target.value); updateExposure(); };
 $('fsBtn').onclick = () => { try { const d = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else d.requestFullscreen && d.requestFullscreen().catch(() => toast('מסך מלא לא זמין כאן')); } catch (_) { } };
 for (const J of JUMPS) {
   const b = document.createElement('button'); b.className = 'chip'; b.textContent = J.n;
   b.onclick = () => { if (J.night && !sleepMode) setSleepUI(true); teleport(J.lvl, J.go[0], J.go[1], J.go[2]); setMode('walk'); if (isTouch) closePanel(); };
-  $(J.lvl === 1 ? 'roomList1' : 'roomList0').appendChild(b);
+  $(J.lvl >= 1 ? 'roomList1' : 'roomList0').appendChild(b);
 }
 $('startBtn').onclick = () => {
   $('intro').classList.add('gone'); started = true; document.body.classList.add('run'); tryLock();
@@ -586,4 +587,4 @@ function loop(now) {
   if (!perf.done && now > perf.t0) { perf.n++; perf.sum += dt; if (perf.n === 90) { perf.done = true; if (perf.sum / perf.n > 0.042 && quality === 'high') { setQuality('med'); toast('האיכות הותאמה למכשיר — אפשר לשנות בתפריט'); } } }
 }
 requestAnimationFrame(loop);
-window.__tour = { lampsInfo: () => lamps.map(L => [L.lvl, +L.l.position.x.toFixed(1), +L.l.position.y.toFixed(1), +L.l.position.z.toFixed(1), L.l.distance]), info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, progs: renderer.info.programs.length, lights: lamps.filter(L => L.l.visible).length }), setSleep: v => setSleepUI(v), collide, player, LIFT, setMode, setTopStyle, setTopLvl, applyTime, orbitGoal, orbit, teleport, liftCall, frame: (dt = 0.016) => { update(dt, performance.now() + 5000); render(); }, setQuality, get useComposer() { return useComposer; }, start: () => $('startBtn').click(), doors };
+window.__tour = { lampsInfo: () => lamps.map(L => [L.lvl, +L.l.position.x.toFixed(1), +L.l.position.y.toFixed(1), +L.l.position.z.toFixed(1), L.l.distance]), info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, progs: renderer.info.programs.length, lights: lamps.filter(L => L.l.visible).length }), setSleep: v => setSleepUI(v), collide, player, LIFT, setMode, setTopStyle, setTopLvl, applyTime, orbitGoal, orbit, teleport, liftCall, frame: (dt = 0.016) => { update(dt, performance.now() + 5000); render(); }, step: (dt = 0.016) => update(dt, performance.now() + 5000), shot: (x, z, eye, yaw, pitch, dt) => { player.x = x; player.z = z; player.yaw = yaw; player.pitch = pitch; update(dt, performance.now() + 5000); camera.position.set(x, player.fy + eye, z); camera.rotation.set(pitch, yaw, 0); render(); }, setQuality, get useComposer() { return useComposer; }, start: () => $('startBtn').click(), doors };
