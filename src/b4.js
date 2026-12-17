@@ -154,7 +154,10 @@ const JUMPS = [
 const LABELS = [
   { lvl: 1, n: 'סלון, פינת אוכל ומטבח', d: '3.65 × 6.50', p: [1.6, 2.9] }, { lvl: 1, n: 'חדר שינה', d: '2.95 × 3.80', p: [5.2, 1.9] },
   { lvl: 1, n: 'רחצה', d: '1.70 × 2.00', p: [5.85, 5.3] }, { lvl: 1, n: 'מבואה', d: '1.15', p: [4.35, 5.25] },
-  { lvl: 1, n: 'מרפסת', d: '6.80 × 1.85', p: [3.3, -1.0] }, { lvl: 1, n: 'מעלית', d: '', p: [-1.45, 5.8] },
+  { lvl: 1, n: 'מרפסת', d: '6.80 × 1.85', p: [3.3, -1.0] },
+  { lvl: 1, n: 'ספה נפתחת', d: '160 × 190', p: [2.3, 1.5], night: true, accent: true }, { lvl: 1, n: 'מיטה מתקפלת', d: '80 × 190', p: [2.4, 3.52], night: true, accent: true },
+  { lvl: 1, n: 'מיטה מתקפלת', d: '80 × 190', p: [2.4, 4.58], night: true, accent: true }, { lvl: 1, n: 'מיטה זוגית', d: '180 × 200', p: [5.3, 2.0], night: true, accent: true },
+  { lvl: 1, n: 'מיטה נשלפת', d: '80 × 190', p: [5.3, 0.62], night: true, accent: true }, { lvl: 1, n: 'מעלית', d: '', p: [-1.45, 5.8] },
   { lvl: 1, n: 'לובי', d: '', p: [-1.6, 8.3] }, { lvl: 1, n: 'כניסה', d: 'A103', p: [0.52, 6.62], accent: true },
   { lvl: 0, n: 'שער הכניסה', d: '', p: [6.0, -4.35], accent: true }, { lvl: 0, n: 'לובי A', d: 'מעלית ומדרגות', p: [-1.55, 9.0] },
   { lvl: 0, n: 'לובי B', d: '', p: [15.4, 9.0] }, { lvl: 0, n: 'חניה מקורה', d: '', p: [2.5, 2.8] }, { lvl: 0, n: 'מחסנים', d: '', p: [4.0, 9.3] }, { lvl: 0, n: 'המחסן שלי', d: 'A103', p: [8.9, 9.25], accent: true },
@@ -410,7 +413,7 @@ document.querySelectorAll('[data-floor]').forEach(b => b.classList.toggle('on', 
 let labelEls = [];
 function buildLabels() {
   const box = $('labels'); box.innerHTML = '';
-  labelEls = LABELS.filter(L => L.lvl === topLvl).map(L => { const d = document.createElement('div'); d.className = 'lbl' + (L.accent ? ' acc' : ''); d.innerHTML = `<b>${L.n}</b>${L.d ? `<span>${L.d}</span>` : ''}`; box.appendChild(d); return { L, d }; });
+  labelEls = LABELS.filter(L => L.lvl === topLvl && (!L.night || sleepMode)).map(L => { const d = document.createElement('div'); d.className = 'lbl' + (L.accent ? ' acc' : ''); d.innerHTML = `<b>${L.n}</b>${L.d ? `<span>${L.d}</span>` : ''}`; box.appendChild(d); return { L, d }; });
 }
 const pv3 = new THREE.Vector3();
 function placeLabels() {
@@ -517,6 +520,7 @@ function setSleepUI(on) {
   setSleep(on); document.querySelectorAll('[data-sleep]').forEach(x => x.classList.toggle('on', (x.dataset.sleep === 'n') === on));
   toast(on ? 'מצב לילה · 7 מקומות שינה: זוגית + מיטה נשלפת בחדר, הספה נפתחת לזוגית, פינת האוכל יוצאת למרפסת ו־2 מיטות מתקפלות מהמחסן נכנסות במקומה' : 'מצב יום: המיטות מקופלות, מיטות האורחים חזרו למחסן A103');
   const p = player; for (let k = 0; k < 3; k++) collide(p);
+  if (mode === 'top') buildLabels();
 }
 document.querySelectorAll('[data-sleep]').forEach(b => b.onclick = () => setSleepUI(b.dataset.sleep === 'n'));
 document.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { lampMode = b.dataset.l; document.querySelectorAll('[data-l]').forEach(x => x.classList.toggle('on', x === b)); setEmitters(); bakeProbes(); });

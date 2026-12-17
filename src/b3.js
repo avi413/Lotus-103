@@ -78,9 +78,9 @@ const F = {   // bedding + frames (the flat keeps its original palette)
 };
 // folding guest bed (80 × 190, aluminium frame, 10 cm mattress) — opened, along x or z
 function cot(cx, cz, alongX, parent, pillowEnd = -1) {
-  const L = 1.9, W = 0.8, g = new THREE.Group(); g.position.set(cx, 0, cz); if (alongX) g.rotation.y = Math.PI / 2; parent.add(g);
+  const L = 1.94, W = 0.84, g = new THREE.Group(); g.position.set(cx, 0, cz); if (alongX) g.rotation.y = Math.PI / 2; parent.add(g);
   for (const s of [-1, 1]) { box(s * W / 2 - 0.02, 0.27, -L / 2, s * W / 2 + 0.02, 0.3, L / 2, F.alu, { parent: g }); for (const t of [-0.8, 0, 0.8]) box(s * (W / 2 - 0.02) - 0.012, 0, t - 0.012, s * (W / 2 - 0.02) + 0.012, 0.28, t + 0.012, F.alu, { parent: g }); }
-  rbox(0, 0.35, 0, W - 0.04, 0.1, L - 0.04, 0.04, F.sheet, { parent: g });
+  rbox(0, 0.35, 0, 0.8, 0.1, 1.9, 0.04, F.sheet, { parent: g });   // mattress 80 × 190
   rbox(0, 0.42, 0.1, W - 0.02, 0.05, L * 0.62, 0.025, F.duvet, { parent: g }); rbox(0, 0.452, -0.1, W, 0.02, 0.5, 0.01, M.throwBed, { parent: g, cast: false });
   rbox(0, 0.45, pillowEnd * (L / 2 - 0.25), 0.55, 0.1, 0.34, 0.05, F.sheet, { parent: g });
   return g;
@@ -127,7 +127,7 @@ slats('z', 3.65, 3.1, 4.79, 0, H, -1);
   });
   into(nightG, () => {
     box(1.4, 0.3, 0.7, 3.3, 0.36, 2.3, F.alu); for (const z of [0.76, 2.24]) box(1.44, 0, z - 0.02, 1.48, 0.3, z + 0.02, F.alu);
-    rbox(2.35, 0.43, 1.5, 1.9, 0.14, 1.6, 0.05, F.sheet);
+    rbox(2.35, 0.43, 1.5, 1.9, 0.14, 1.6, 0.05, F.sheet);   // sofa-bed mattress 160 × 190
     rbox(2.1, 0.52, 1.5, 1.35, 0.05, 1.64, 0.025, F.duvet, { cast: false });
     rbox(1.75, 0.55, 1.5, 0.42, 0.03, 1.66, 0.015, M.hound, { cast: false });
     for (const z of [1.1, 1.9]) rbox(3.12, 0.58, z, 0.3, 0.14, 0.6, 0.06, F.sheet, { cast: false });
@@ -181,7 +181,7 @@ solD(solids, [1.55, 3.1, 3.02, 5.0]);
 // two folding guest beds (80 × 190) in the dining niche, with a small tray table between them
 // same direction as the opened sofa: head to the east wall, feet toward the TV
 cot(2.55, 3.52, true, nightG, 1); cot(2.55, 4.58, true, nightG, 1);
-into(nightG, () => { cyl(3.38, 0.5, 4.05, 0.12, 0.12, 0.02, M.charcoal, { seg: 40 }); cyl(3.38, 0.25, 4.05, 0.01, 0.01, 0.5, M.black, { seg: 8 }); cyl(3.38, 0.01, 4.05, 0.09, 0.09, 0.02, M.black, { seg: 24 }); sph(3.36, 0.55, 4.05, 0.035, 0.035, 0.035, M.glow, { cast: false }); });
+into(nightG, () => { cyl(3.4, 0.5, 4.05, 0.09, 0.09, 0.02, M.charcoal, { seg: 40 }); cyl(3.4, 0.25, 4.05, 0.01, 0.01, 0.5, M.black, { seg: 8 }); cyl(3.4, 0.01, 4.05, 0.07, 0.07, 0.02, M.black, { seg: 24 }); sph(3.4, 0.55, 4.05, 0.035, 0.035, 0.035, M.glow, { cast: false }); });
 solN(solids, [1.58, 3.1, 3.6, 5.0]);
 
 /* ================= KITCHEN (plan: run along the south wall, fridge + washer column at the end of the hallway) ================= */
@@ -217,9 +217,9 @@ solN(solids, [1.58, 3.1, 3.6, 5.0]);
 /* ================= BEDROOM ================= */
 box(4.1, 0, 0.55, 6.15, 0.012, 3.1, M.rugBed, { cast: false });
 {
-  const bx0 = 4.45, bx1 = 6.44, bz0 = 1.1, bz1 = 2.9;
+  const bx0 = 4.35, bx1 = 6.44, bz0 = 1.06, bz1 = 2.92;   // mattress 180 × 200
   rbox((bx0 + bx1) / 2, 0.17, (bz0 + bz1) / 2, bx1 - bx0, 0.3, bz1 - bz0, 0.06, M.bedFrame);
-  rbox((bx0 + bx1) / 2 + 0.02, 0.42, (bz0 + bz1) / 2, bx1 - bx0 - 0.08, 0.22, bz1 - bz0 - 0.08, 0.06, M.bedding);
+  rbox((bx0 + bx1) / 2 + 0.02, 0.42, (bz0 + bz1) / 2, 2.0, 0.22, 1.8, 0.06, M.bedding);
   rbox(bx0 + 0.75, 0.55, (bz0 + bz1) / 2, 1.4, 0.07, bz1 - bz0 - 0.02, 0.035, M.bedding, { cast: false });
   rbox(bx0 + 0.28, 0.6, (bz0 + bz1) / 2 + 0.1, 0.5, 0.04, 1.05, 0.02, M.throwBed, { cast: false, ry: 0.15 });
   rbox(6.53, 0.62, (bz0 + bz1) / 2, 0.16, 1.15, 2.0, 0.07, M.bedFrame);
@@ -233,8 +233,8 @@ box(4.1, 0, 0.55, 6.15, 0.012, 3.1, M.rugBed, { cast: false });
   // TRUNDLE (80 × 190) hidden under the bed — the 3rd bed of the room
   box(4.62, 0.05, 1.088, 6.3, 0.27, 1.1, M.bedFrame, { cast: false });
   into(nightG, () => {
-    box(4.5, 0.04, 0.2, 6.42, 0.2, 1.06, M.bedFrame); for (const x of [4.56, 6.36]) for (const z of [0.26, 1.0]) cyl(x, 0.025, z, 0.025, 0.025, 0.05, M.black, { seg: 10 });
-    rbox(5.46, 0.25, 0.63, 1.88, 0.1, 0.8, 0.04, F.sheetBed); rbox(5.25, 0.31, 0.63, 1.35, 0.04, 0.82, 0.02, F.duvetBed, { cast: false }); rbox(4.75, 0.335, 0.63, 0.4, 0.02, 0.84, 0.01, M.throwBed, { cast: false }); rbox(6.15, 0.33, 0.63, 0.32, 0.1, 0.55, 0.05, F.sheetBed, { cast: false });
+    box(4.49, 0.04, 0.19, 6.43, 0.2, 1.05, M.bedFrame); for (const x of [4.56, 6.36]) for (const z of [0.26, 1.0]) cyl(x, 0.025, z, 0.025, 0.025, 0.05, M.black, { seg: 10 });
+    rbox(5.46, 0.25, 0.62, 1.9, 0.1, 0.8, 0.04, F.sheetBed);   // trundle mattress 80 × 190 rbox(5.25, 0.31, 0.63, 1.35, 0.04, 0.82, 0.02, F.duvetBed, { cast: false }); rbox(4.75, 0.335, 0.63, 0.4, 0.02, 0.84, 0.01, M.throwBed, { cast: false }); rbox(6.15, 0.33, 0.63, 0.32, 0.1, 0.55, 0.05, F.sheetBed, { cast: false });
   });
   solN(solids, [4.45, 0.18, 6.45, 1.1]);
   // ring wall light with glass disc (render) above the north nightstand; slim pendant above the south one
