@@ -148,7 +148,7 @@ const JUMPS = [
   { n: 'מקלחות חוץ וברביקיו', lvl: 0, go: [34.2, 8.4, 0.35] },
   { n: 'בריכה', lvl: 0, go: [34.1, 27.3, 0] }, { n: 'חצר משחקים', lvl: 0, go: [36.2, 33.5, -2.3] },
   { n: 'ירידה לחניון', lvl: 0, go: [28.25, 8.9, Math.PI] }, { n: 'חניון במרתף', lvl: -1, go: [28.25, 34.2, Math.PI / 2 + 0.3] },
-  { n: 'לובי קומה 1', lvl: 1, go: [-1.6, 8.4, -0.55] }, { n: 'סלון', lvl: 1, go: [2.4, 5.2, 0.12] }, { n: 'מטבח', lvl: 1, go: [2.2, 2.0, Math.PI - 0.1] },
+  { n: 'לובי קומה 1', lvl: 1, go: [-1.6, 8.4, -0.55] }, { n: '7 מיטות — מבט על הסלון', lvl: 1, go: [0.75, 5.45, -0.35], night: true }, { n: 'סלון', lvl: 1, go: [2.4, 5.2, 0.12] }, { n: 'מטבח', lvl: 1, go: [2.2, 2.0, Math.PI - 0.1] },
   { n: 'חדר שינה', lvl: 1, go: [4.25, 3.55, -0.62] }, { n: 'רחצה', lvl: 1, go: [5.5, 5.05, -2.45] }, { n: 'מרפסת', lvl: 1, go: [0.6, -1.0, -Math.PI / 2] }
 ];
 const LABELS = [
@@ -429,7 +429,7 @@ function placeLabels() {
 function mergeStatic() {
   scene.updateMatrixWorld(true);
   const dyn = new Set(), mark = o => o && o.traverse(c => dyn.add(c));
-  doors.forEach(d => mark(d.pivot)); mark(cab); [liftDoor.L, liftDoor.R, landing0.L, landing0.R].forEach(mark); glassDoors.forEach(g => { mark(g.a); mark(g.b); }); mark(caps); mark(caps0m); mark(capsBm);
+  doors.forEach(d => mark(d.pivot)); mark(dayG); mark(nightG); mark(cab); [liftDoor.L, liftDoor.R, landing0.L, landing0.R].forEach(mark); glassDoors.forEach(g => { mark(g.a); mark(g.b); }); mark(caps); mark(caps0m); mark(capsBm);
   const groups = new Map();
   scene.traverse(o => {
     if (!o.isMesh || o.isInstancedMesh || dyn.has(o) || Array.isArray(o.material) || o.material.transparent) return;
@@ -513,6 +513,12 @@ document.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => setTopLvl(
 $('cutBtn').onclick = () => { cutaway = !cutaway; $('cutBtn').classList.toggle('on', cutaway); if (mode === 'top') applyCut(); else setMode('top'); };
 $('lblBtn').onclick = () => { showLabels = !showLabels; $('lblBtn').classList.toggle('on', showLabels); $('labels').hidden = !showLabels; };
 document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => applyTime(b.dataset.t));
+function setSleepUI(on) {
+  setSleep(on); document.querySelectorAll('[data-sleep]').forEach(x => x.classList.toggle('on', (x.dataset.sleep === 'n') === on));
+  toast(on ? 'מצב לילה: 7 מקומות שינה — זוגית + מיטת היגררות, מיטת קיר זוגית בסלון, 2 מיטות מתקפלות מהמחסן' : 'מצב יום: המיטות מקופלות, מיטות האורחים חזרו למחסן A103');
+  const p = player; for (let k = 0; k < 3; k++) collide(p);
+}
+document.querySelectorAll('[data-sleep]').forEach(b => b.onclick = () => setSleepUI(b.dataset.sleep === 'n'));
 document.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { lampMode = b.dataset.l; document.querySelectorAll('[data-l]').forEach(x => x.classList.toggle('on', x === b)); setEmitters(); bakeProbes(); });
 document.querySelectorAll('[data-q]').forEach(b => b.onclick = () => setQuality(b.dataset.q));
 document.querySelectorAll('[data-tc]').forEach(b => b.onclick = () => {
@@ -528,7 +534,7 @@ $('expo').oninput = e => { userExp = parseFloat(e.target.value); updateExposure(
 $('fsBtn').onclick = () => { try { const d = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else d.requestFullscreen && d.requestFullscreen().catch(() => toast('מסך מלא לא זמין כאן')); } catch (_) { } };
 for (const J of JUMPS) {
   const b = document.createElement('button'); b.className = 'chip'; b.textContent = J.n;
-  b.onclick = () => { teleport(J.lvl, J.go[0], J.go[1], J.go[2]); setMode('walk'); if (isTouch) closePanel(); };
+  b.onclick = () => { if (J.night && !sleepMode) setSleepUI(true); teleport(J.lvl, J.go[0], J.go[1], J.go[2]); setMode('walk'); if (isTouch) closePanel(); };
   $(J.lvl === 1 ? 'roomList1' : 'roomList0').appendChild(b);
 }
 $('startBtn').onclick = () => {
@@ -557,4 +563,4 @@ function loop(now) {
   if (!perf.done && now > perf.t0) { perf.n++; perf.sum += dt; if (perf.n === 90) { perf.done = true; if (perf.sum / perf.n > 0.042 && quality === 'high') { setQuality('med'); toast('האיכות הותאמה למכשיר — אפשר לשנות בתפריט'); } } }
 }
 requestAnimationFrame(loop);
-window.__tour = { collide, player, LIFT, setMode, setTopStyle, setTopLvl, applyTime, orbitGoal, orbit, teleport, liftCall, frame: (dt = 0.016) => { update(dt, performance.now() + 5000); render(); }, setQuality, get useComposer() { return useComposer; }, start: () => $('startBtn').click(), doors };
+window.__tour = { setSleep: v => setSleepUI(v), collide, player, LIFT, setMode, setTopStyle, setTopLvl, applyTime, orbitGoal, orbit, teleport, liftCall, frame: (dt = 0.016) => { update(dt, performance.now() + 5000); render(); }, setQuality, get useComposer() { return useComposer; }, start: () => $('startBtn').click(), doors };

@@ -479,8 +479,20 @@ const ST = {
   bx(8.47, 0.175, 8.7, 0.38, 0.3, 0.42, ST.boxK); bx(8.47, 0.175, 9.25, 0.38, 0.26, 0.5, ST.boxW); bx(8.47, 0.625, 8.9, 0.38, 0.32, 0.55, ST.boxG);
   bx(8.47, 0.625, 9.6, 0.38, 0.28, 0.4, ST.boxK); bx(8.47, 1.075, 9.0, 0.36, 0.3, 0.7, ST.boxW); bx(8.47, 1.525, 8.75, 0.36, 0.22, 0.4, ST.boxK);
   bx(8.95, 0.175, 8.57, 0.38, 0.3, 0.38, ST.boxG); bx(9.3, 0.625, 8.57, 0.36, 0.26, 0.38, ST.boxK); bx(9.0, 1.075, 8.57, 0.4, 0.2, 0.38, ST.boxW);
-  rbox(9.42, GY + 0.36, 9.6, 0.22, 0.68, 0.42, 0.05, ST.case); rbox(9.42, GY + 0.31, 9.15, 0.2, 0.58, 0.36, 0.05, ST.boxG);
-  solid0(8.22, 8.36, 8.72, 10.02); solid0(8.72, 8.36, 9.54, 8.8); solid0(9.3, 8.95, 9.54, 9.83);
+  rbox(9.12, GY + 1.68, 8.57, 0.42, 0.26, 0.3, 0.05, ST.case);
+  solid0(8.22, 8.36, 8.72, 10.02); solid0(8.72, 8.36, 9.54, 8.8);
+  // two folding guest beds (80 × 190) folded and standing — taken up to the flat at bedtime
+  const alu = S({ color: 0x2b2d30, metalness: 0.6, roughness: 0.4 }, { room: 'ground' }), mat = S({ color: 0xd9a58a, roughness: 1 }, { room: 'ground' }), cover = S({ color: 0xeeeae2, roughness: 0.9 }, { room: 'ground' });
+  into(dayG, () => {
+    for (const z0 of [8.84, 9.2]) {
+      box(8.76, GY + 0.08, z0 + 0.04, 9.52, GY + 1.02, z0 + 0.3, mat);
+      box(8.78, GY + 0.1, z0 + 0.03, 9.5, GY + 1.0, z0 + 0.04, cover, { cast: false });
+      for (const x of [8.75, 9.51]) box(x - 0.015, GY + 0.06, z0 + 0.02, x + 0.015, GY + 1.05, z0 + 0.32, alu);
+      box(8.75, GY + 1.03, z0 + 0.02, 9.52, GY + 1.06, z0 + 0.32, alu);
+      for (const x of [8.82, 9.44]) cyl(x, GY + 0.04, z0 + 0.17, 0.04, 0.04, 0.03, alu, { rx: Math.PI / 2, seg: 14 });
+    }
+  });
+  solD(solids0, [8.72, 8.8, 9.54, 9.54]);
 }
 gbox(6.1, 11.3, 8.4, 16.2, 2.78, N.core, { cap: true });
 // linear LED lights in the parking ceiling (render)
