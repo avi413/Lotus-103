@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Lotus Residences · A103</title>
+<style>
+  :root { --bg:#0d1716; --panel:#13211f; --line:rgba(255,255,255,.12); --acc:#5fc4ad; --txt:#eef3f1; --mut:#9db2ac; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:radial-gradient(120% 90% at 50% 0%, #1b3330 0%, var(--bg) 60%); color:var(--txt); font-family:Heebo, system-ui, -apple-system, "Segoe UI", Arial, sans-serif; }
+  .wrap { min-height:100%; display:flex; align-items:center; justify-content:center; padding:24px; }
+  form { width:min(380px,100%); background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:28px 24px 22px; box-shadow:0 20px 60px rgba(0,0,0,.45); }
+  .mark { font-size:12px; letter-spacing:.18em; color:var(--acc); text-transform:uppercase; direction:ltr; text-align:right; }
+  h1 { font-size:22px; margin:6px 0 4px; font-weight:600; }
+  p { margin:0 0 18px; color:var(--mut); font-size:14px; line-height:1.5; }
+  label { display:block; font-size:13px; color:var(--mut); margin-bottom:6px; }
+  .row { position:relative; }
+  input[type=password], input[type=text] { width:100%; font:inherit; font-size:16px; padding:12px 44px 12px 14px; border-radius:12px; border:1px solid var(--line); background:#0b1413; color:var(--txt); outline:none; direction:ltr; text-align:left; }
+  input:focus { border-color:var(--acc); box-shadow:0 0 0 3px rgba(95,196,173,.18); }
+  .eye { position:absolute; left:8px; top:50%; transform:translateY(-50%); background:none; border:0; color:var(--mut); font-size:13px; cursor:pointer; padding:6px; }
+  .chk { display:flex; gap:8px; align-items:center; margin:14px 0 18px; font-size:14px; color:var(--mut); }
+  button.go { width:100%; font:inherit; font-size:16px; font-weight:600; padding:13px; border:0; border-radius:12px; background:var(--acc); color:#06211c; cursor:pointer; }
+  button.go:disabled { opacity:.6; cursor:wait; }
+  .err { min-height:20px; margin-top:12px; font-size:14px; color:#ff9a8a; text-align:center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <form id="f" autocomplete="on">
+    <div class="mark">Lotus Residences · Larnaca</div>
+    <h1>סיור וירטואלי · A103</h1>
+    <p>הסיור מוגן בסיסמה. הזינו את הסיסמה כדי להיכנס.</p>
+    <label for="pw">סיסמה</label>
+    <div class="row"><input id="pw" type="password" autocomplete="current-password" required autofocus><button type="button" class="eye" id="eye">הצג</button></div>
+    <label class="chk"><input type="checkbox" id="rem" checked> לזכור במכשיר הזה</label>
+    <button class="go" id="go">כניסה</button>
+    <div class="err" id="err"></div>
+  </form>
+</div>
+<script>
+const P = __PAYLOAD__;
+const KEY = 'lotus103.key';
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const store = { get() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }, set(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }, del() { try { localStorage.removeItem(KEY); } catch (e) {} } };
+async function keyFromPassword(pw) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: b64(P.s), iterations: P.n }, base, 256));
+}
+async function open(raw, keep) {
+  const k = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+  const html = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(P.i) }, k, b64(P.c)));   // throws on a wrong password
+  if (keep) store.set(btoa(String.fromCharCode(...raw)));
+  document.open(); document.write(html); document.close();
+}
+(async () => {   // remembered on this device: open straight away
+  const s = store.get(); if (!s) return;
+  try { await open(b64(s), false); } catch (e) { store.del(); }
+})();
+document.getElementById('eye').onclick = () => { const i = document.getElementById('pw'); const show = i.type === 'password'; i.type = show ? 'text' : 'password'; document.getElementById('eye').textContent = show ? 'הסתר' : 'הצג'; };
+document.getElementById('f').onsubmit = async e => {
+  e.preventDefault();
+  const go = document.getElementById('go'), err = document.getElementById('err'); go.disabled = true; err.textContent = '';
+  try {
+    const raw = await keyFromPassword(document.getElementById('pw').value);
+    await open(raw, document.getElementById('rem').checked);
+  } catch (x) { err.textContent = 'הסיסמה שגויה, נסו שוב'; go.disabled = false; }
+};
+</script>
+</body>
+</html>
