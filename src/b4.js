@@ -515,7 +515,7 @@ $('lblBtn').onclick = () => { showLabels = !showLabels; $('lblBtn').classList.to
 document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => applyTime(b.dataset.t));
 function setSleepUI(on) {
   setSleep(on); document.querySelectorAll('[data-sleep]').forEach(x => x.classList.toggle('on', (x.dataset.sleep === 'n') === on));
-  toast(on ? 'מצב לילה: 7 מקומות שינה — זוגית + מיטת היגררות, מיטת קיר זוגית בסלון, 2 מיטות מתקפלות מהמחסן' : 'מצב יום: המיטות מקופלות, מיטות האורחים חזרו למחסן A103');
+  toast(on ? 'מצב לילה · 7 מקומות שינה: זוגית + מיטה נשלפת בחדר, הספה נפתחת לזוגית, פינת האוכל יוצאת למרפסת ו־2 מיטות מתקפלות מהמחסן נכנסות במקומה' : 'מצב יום: המיטות מקופלות, מיטות האורחים חזרו למחסן A103');
   const p = player; for (let k = 0; k < 3; k++) collide(p);
 }
 document.querySelectorAll('[data-sleep]').forEach(b => b.onclick = () => setSleepUI(b.dataset.sleep === 'n'));
